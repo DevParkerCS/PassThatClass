@@ -31,7 +31,7 @@ export const Nav = () => {
           <p className={styles.navItem} onClick={() => nav("/")}>
             Home
           </p>
-          {auth.session ? (
+          {auth.authMode === "authed" ? (
             <p className={styles.navItem} onClick={() => nav("/dashboard")}>
               Dashboard
             </p>
@@ -41,7 +41,7 @@ export const Nav = () => {
             </p>
           )}
 
-          {auth.session && (
+          {auth.authMode === "authed" && (
             <p className={styles.navItem} onClick={() => nav("/account")}>
               Account
             </p>

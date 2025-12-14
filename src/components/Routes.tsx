@@ -9,6 +9,10 @@ import { QuizContent } from "../Pages/Quiz/QuizContent";
 import { ClassFolder } from "../Pages/ClassFolder/ClassFolder";
 import { EmailVerified } from "../Pages/EmailVerified/EmailVerified";
 import { Account } from "../Pages/Account/Account";
+import { PrivacyPolicy } from "../Pages/PrivacyPolicy/PrivacyPolicy";
+import { TermsOfService } from "../Pages/Tos/Tos";
+import { ForgotPassword } from "../Pages/Authentication/ForgotPassword/ForgotPassword";
+import { ResetPassword } from "../Pages/Authentication/ResetPassword/ResetPassword";
 
 export type WithRequired<T, K extends keyof T> = Omit<T, K> &
   Required<Pick<T, K>>;
@@ -85,6 +89,22 @@ const routeTree: RouteConfig[] = [
   {
     path: "/account",
     element: Account,
+  },
+  {
+    path: "/privacy",
+    element: PrivacyPolicy,
+  },
+  {
+    path: "/terms",
+    element: TermsOfService,
+  },
+  {
+    path: "/forgot-password",
+    element: ForgotPassword,
+  },
+  {
+    path: "/reset-password",
+    element: ResetPassword,
   },
 ];
 

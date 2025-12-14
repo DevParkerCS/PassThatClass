@@ -1,5 +1,6 @@
 import { Session } from "@supabase/supabase-js";
 import { Dispatch, SetStateAction } from "react";
+import { AuthMode } from "./AuthContext";
 
 export type AuthState = {
   handleLogin: (email: string, password: string) => Promise<void>;
@@ -10,11 +11,14 @@ export type AuthState = {
   incrementGenerations: () => void;
   setBannerOpen: Dispatch<SetStateAction<boolean>>;
   resetAuthState: () => void;
-  bannerOpen: boolean;
-  loading: boolean;
+  resetPassword: (newPassword: string) => Promise<void>;
+  allowPasswordChange: boolean;
   session: Session | null;
+  authMode: AuthMode;
+  bannerOpen: boolean;
   needsVerify: boolean;
   profile: ProfileResponse | null;
+  sendReset: (email: string) => Promise<void>;
 };
 
 export type SubscriptionStatus = "none" | "active" | "past_due" | "canceled";

@@ -28,17 +28,17 @@ export const ClassFolder = () => {
   useEffect(() => {
     if (!classId) return;
 
-    if (!auth.loading && !auth.session) {
+    if (auth.authMode === "recovery" || auth.authMode === "anon") {
       nav("/login");
       return;
     }
 
-    if (!auth.loading && auth.session && !content.contentLoadStatus[classId]) {
+    if (auth.authMode === "authed" && !content.contentLoadStatus[classId]) {
       // first load
       getContent(classId);
     }
 
-    if (!auth.loading && auth.session && content.contentLoadStatus[classId]) {
+    if (auth.authMode === "authed" && content.contentLoadStatus[classId]) {
       // only start polling once; startPolling will keep going while needed
       if (
         content.contentById[classId]?.some((c) => c.status === "generating")
@@ -46,7 +46,7 @@ export const ClassFolder = () => {
         content.startPolling(classId);
       }
     }
-  }, [auth.loading, auth.session, classId, content]);
+  }, [auth.authMode, classId, content]);
 
   const getContent = async (classId: string) => {
     try {
@@ -66,7 +66,7 @@ export const ClassFolder = () => {
       <div className={styles.folderWrapper}>
         <Breadcrumb />
 
-        {auth.loading || !content.contentLoadStatus[classId] ? (
+        {auth.authMode === "loading" || !content.contentLoadStatus[classId] ? (
           <div>
             <Spinner size="l" txt="Loading Quizzes..." />
           </div>

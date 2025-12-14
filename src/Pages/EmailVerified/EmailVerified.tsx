@@ -8,7 +8,7 @@ export const EmailVerified = () => {
   const nav = useNavigate();
 
   const handleClick = () => {
-    if (auth.session) nav("/dashboard");
+    if (auth.authMode === "authed") nav("/dashboard");
     else nav("/login");
   };
 
@@ -23,7 +23,7 @@ export const EmailVerified = () => {
         </p>
 
         <button className={styles.ctaBtn} onClick={handleClick}>
-          {auth.session ? "Dashboard" : "Log In"}
+          {auth.authMode === "authed" ? "Dashboard" : "Log In"}
         </button>
       </div>
     </div>

@@ -4,6 +4,8 @@ import { createClient } from "@supabase/supabase-js";
 import { Nav } from "../../components/Nav/Nav";
 import { useAuthContext } from "../../context/AuthContext/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 
 export const Authentication = () => {
   const [loggingIn, setLoggingIn] = useState(true);
@@ -17,18 +19,20 @@ export const Authentication = () => {
   }, [loggingIn]);
 
   useEffect(() => {
-    if (!auth.loading && auth.session) {
+    if (auth.authMode === "authed") {
       nav("/dashboard");
     }
-  }, [auth.loading, auth.session]);
+  }, [auth.authMode, nav]);
 
   return (
     <div>
       <Nav />
 
-      {loggingIn ? (
+      {true ? (
         <div
-          className={`${styles.authWrapper} ${auth.loading && styles.loading}`}
+          className={`${styles.authWrapper} ${
+            auth.authMode === "loading" && styles.loading
+          }`}
         >
           {loggingIn ? (
             <div className={styles.titleWrapper}>
@@ -105,10 +109,10 @@ const ConfirmEmail = ({ email }: ConfirmEmailProps) => {
   };
 
   useEffect(() => {
-    if (auth.session) {
+    if (auth.authMode === "authed") {
       nav("/dashboard");
     }
-  }, [auth.session]);
+  }, [auth.authMode, nav]);
 
   return (
     <div>
@@ -149,6 +153,7 @@ export const AuthForm = ({
 }: AuthFormProps) => {
   const [verifiedPassword, setVerifiedPassword] = useState("");
   const auth = useAuthContext();
+  const nav = useNavigate();
 
   const ctaText = loggingIn
     ? "Don't have an account? "
@@ -178,13 +183,23 @@ export const AuthForm = ({
           value={email}
         />
 
-        <Input
-          setValue={setPassword}
-          placeholder="Enter Password"
-          title="Password"
-          type="password"
-          value={password}
-        />
+        <div>
+          {loggingIn && (
+            <p
+              className={styles.forgotCta}
+              onClick={() => nav("/forgot-password")}
+            >
+              Forgot Password?
+            </p>
+          )}
+          <Input
+            setValue={setPassword}
+            placeholder="Enter Password"
+            title="Password"
+            type="password"
+            value={password}
+          />
+        </div>
 
         {!loggingIn && (
           <Input
@@ -198,12 +213,27 @@ export const AuthForm = ({
       </div>
 
       <button
-        disabled={auth.loading}
-        className={`${styles.inputBtn} ${auth.loading && styles.loading}`}
+        disabled={auth.authMode === "loading"}
+        className={`${styles.inputBtn} ${
+          auth.authMode === "loading" && styles.loading
+        }`}
         type="submit"
       >
         {loggingIn ? "Log In" : "Create Account"}
       </button>
+
+      {!loggingIn && (
+        <p className={styles.agreeTxt}>
+          By Creating An Account You Agree To Our{" "}
+          <span className={styles.agreeCta} onClick={() => nav("/privacy")}>
+            Privacy Policy
+          </span>{" "}
+          and{" "}
+          <span className={styles.agreeCta} onClick={() => nav("/terms")}>
+            Terms of Service
+          </span>
+        </p>
+      )}
 
       <p className={styles.ctaTxt}>
         {ctaText}
@@ -223,23 +253,56 @@ type InputProps = {
   placeholder: string;
 };
 
-const Input = ({ value, setValue, type, title, placeholder }: InputProps) => {
+export const Input = ({
+  value,
+  setValue,
+  type,
+  title,
+  placeholder,
+}: InputProps) => {
   const auth = useAuthContext();
+  const [passVisible, setPassVisible] = useState(false);
 
   return (
-    <div className={`${styles.inputWrapper} ${auth.loading && styles.loading}`}>
+    <div
+      className={`${styles.inputWrapper} ${
+        auth.authMode === "loading" && styles.loading
+      }`}
+    >
       <label className={styles.inputLabel} htmlFor={title}>
         {title}
       </label>
-      <input
-        id={title}
-        type={type}
-        className={`${styles.input}`}
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        placeholder={placeholder}
-        required
-      />
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <input
+          id={title}
+          type={
+            type === "email"
+              ? type
+              : type === "password" && passVisible
+              ? "text"
+              : type
+          }
+          className={`${styles.input}`}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder={placeholder}
+          required
+        />
+
+        {type === "password" && (
+          <FontAwesomeIcon
+            className={styles.passVis}
+            onClick={() => setPassVisible(!passVisible)}
+            icon={passVisible ? faEyeSlash : faEye}
+          />
+        )}
+      </div>
     </div>
   );
 };

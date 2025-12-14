@@ -31,12 +31,11 @@ export const ClassesProvider = ({ children }: DataProviderProps) => {
   const auth = useAuthContext();
 
   useEffect(() => {
-    if (!auth.loading && auth.session && !classesFetched.current) {
+    if (auth.authMode === "authed" && !classesFetched.current) {
       classesFetched.current = true;
       callClasses();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auth.loading, auth.session?.user?.id]);
+  }, [auth.authMode]);
 
   const resetClassesState = () => {
     setClasses([]);

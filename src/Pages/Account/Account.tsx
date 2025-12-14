@@ -12,12 +12,12 @@ export const Account = () => {
   const [loadingTxt, setLoadingTxt] = useState("Loading Account...");
 
   useEffect(() => {
-    if (!authCtx.loading && authCtx.profile) {
+    if (authCtx.authMode === "authed") {
       setLoading(false);
-    } else if (!authCtx.loading && !authCtx.session) {
+    } else if (authCtx.authMode === "anon" || authCtx.authMode === "recovery") {
       nav("/login");
     }
-  }, [authCtx]);
+  }, [authCtx.authMode, nav]);
 
   const handleLogout = async () => {
     try {

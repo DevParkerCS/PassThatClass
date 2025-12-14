@@ -49,10 +49,10 @@ export const Dashboard = () => {
   }, [isModalOpen]);
 
   useEffect(() => {
-    if (!auth.loading && !auth.session) {
+    if (auth.authMode === "anon" || auth.authMode === "recovery") {
       nav("/login");
     }
-  }, [auth.session, auth.loading]);
+  }, [auth.authMode, nav]);
 
   const handleAddClass = async (name: string) => {
     if (name.trim() === "" || isSubmitting) return;

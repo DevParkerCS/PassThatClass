@@ -1,7 +1,7 @@
 @import "../../styles/variables.module.scss";
 
 .authWrapper {
-  width: 500px;
+  width: min(500px, var(--app-width));
   // background: linear-gradient(180deg, #181f29 0%, #111822 100%);
   background-color: var(--sec-layer);
   margin: 0 auto;
@@ -65,11 +65,18 @@
     background-color: transparent;
     margin-top: 1rem;
     outline: none;
+    width: 100%;
 
     &::placeholder {
       color: var(--text-secondary);
     }
   }
+}
+
+.passVis {
+  font-size: 1.25rem;
+  color: var(--text-secondary);
+  cursor: pointer;
 }
 
 .inputBtn {
@@ -83,7 +90,7 @@
   transition: all 0.1s linear;
   box-shadow: $sm-dark-shadow;
   width: 100%;
-  margin: 2rem 0rem 1rem 0rem;
+  margin-top: 2rem;
   font-weight: bold;
 
   &:hover {
@@ -103,10 +110,35 @@
 .ctaTxt {
   color: var(--text-main);
   text-align: center;
+  margin-top: 1rem;
 
   .cta {
     font-weight: bold;
     cursor: pointer;
     color: var(--cyan-accent);
+  }
+}
+
+.forgotCta {
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+  cursor: pointer;
+  width: fit-content;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.agreeTxt {
+  font-size: 0.8rem;
+  text-align: center;
+  width: 100%;
+  color: var(--text-muted);
+  margin-top: 0.5rem;
+
+  .agreeCta {
+    cursor: pointer;
+    color: var(--text-secondary);
   }
 }

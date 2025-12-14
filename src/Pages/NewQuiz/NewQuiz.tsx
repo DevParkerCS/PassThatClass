@@ -35,7 +35,7 @@ export const NewQuiz = () => {
   }, [error]);
 
   useEffect(() => {
-    if (!auth.loading && !auth.session) {
+    if (auth.authMode === "anon" || auth.authMode === "recovery") {
       nav("/login");
     }
   }, [auth]);
@@ -96,7 +96,7 @@ export const NewQuiz = () => {
           <Breadcrumb />
           <p className={styles.title}>New Quiz</p>
 
-          {auth.loading || !auth.profile ? (
+          {auth.authMode === "loading" || !auth.profile ? (
             <Spinner size="l" txt="Loading Profile Info" />
           ) : (
             <div className={`${styles.infoWrapper} ${error && styles.error}`}>

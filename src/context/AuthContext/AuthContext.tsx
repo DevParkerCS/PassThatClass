@@ -11,6 +11,7 @@ import {
 import { AuthState, ProfileResponse } from "./types";
 import { AuthError, createClient, Session } from "@supabase/supabase-js";
 import { useShallowMemo } from "../../hooks/useShallowMemo";
+import { useNavigate } from "react-router-dom";
 
 export const AuthContext = createContext<AuthState | null>(null);
 
@@ -19,7 +20,6 @@ export const useAuthContext = (): AuthState => {
   if (!ctx) {
     throw new Error("useAuthContext must be within DataProvider");
   }
-
   return ctx;
 };
 
@@ -29,10 +29,15 @@ export type AuthProviderProps = {
 
 const supabaseUrl = process.env.REACT_APP_SUPABASE_URL as string;
 const supabaseAnonKey = process.env.REACT_APP_SUPABASE_ANON_KEY as string;
+export type AuthMode = "loading" | "anon" | "recovery" | "authed";
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+const RECOVERY_KEY = "ptc_recovery_at";
+const RECOVERY_TTL_MS = 60 * 60 * 1000;
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
+  const navigate = useNavigate();
+
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [needsVerify, setNeedsVerify] = useState(false);
@@ -40,6 +45,41 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [profile, setProfile] = useState<ProfileResponse | null>(null);
   const loadedProfile = useRef(false);
   const [bannerOpen, setBannerOpen] = useState(false);
+  const [allowPasswordChange, setAllowPasswordChange] = useState(false);
+  const authMode: AuthMode = useMemo(() => {
+    if (loading) return "loading";
+    if (!session) return "anon";
+    if (allowPasswordChange) return "recovery";
+    return "authed";
+  }, [loading, session, allowPasswordChange]);
+
+  function base64UrlDecode(input: string) {
+    const pad = "=".repeat((4 - (input.length % 4)) % 4);
+    const base64 = (input + pad).replace(/-/g, "+").replace(/_/g, "/");
+    return decodeURIComponent(
+      Array.prototype.map
+        .call(
+          atob(base64),
+          (c: string) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)
+        )
+        .join("")
+    );
+  }
+
+  function isRecoveryFromToken(accessToken?: string | null) {
+    if (!accessToken) return false;
+    const parts = accessToken.split(".");
+    if (parts.length < 2) return false;
+
+    const payload = JSON.parse(base64UrlDecode(parts[1]));
+    const amr = payload.amr as
+      | Array<{ method: string; timestamp: number }>
+      | undefined;
+
+    console.log(amr);
+
+    return Array.isArray(amr) && amr.some((x) => x?.method === "otp");
+  }
 
   const resetAuthState = () => {
     setSession(null);
@@ -49,6 +89,18 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     setProfile(null);
     loadedProfile.current = false;
     setBannerOpen(false);
+    setAllowPasswordChange(false);
+  };
+
+  const clearUrlHash = () => {
+    // remove access_token/type=recovery from the URL so refresh doesn't keep re-triggering
+    if (window.location.hash) {
+      window.history.replaceState(
+        null,
+        document.title,
+        window.location.pathname + window.location.search
+      );
+    }
   };
 
   useEffect(() => {
@@ -56,25 +108,26 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
     setBannerOpen(
       profile.generations_remaining_this_period <= 0 &&
-        profile.plan.id === "free"
+        profile.plan.id === "free" &&
+        authMode === "authed"
     );
-  }, [profile]);
+  }, [profile, authMode]);
 
   useEffect(() => {
     if (authError === undefined) return;
-
     if (authError?.code === "email_not_confirmed") setNeedsVerify(true);
   }, [authError]);
 
   useEffect(() => {
-    if (!loading && session && !loadedProfile.current) {
+    if (!loading && session && !allowPasswordChange && !loadedProfile.current) {
       loadProfile();
     }
-  }, [session, loading]);
+  }, [session, loading, allowPasswordChange]);
 
   const loadProfile = async () => {
     setLoading(true);
     loadedProfile.current = true;
+
     try {
       const res = await axios.get(
         `${process.env.REACT_APP_BACKEND_API}/user/profile`,
@@ -89,8 +142,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
       const data: ProfileResponse = res.data;
       setProfile(data);
-
-      console.log(res.data);
       setLoading(false);
     } catch (e) {
       loadedProfile.current = false;
@@ -109,6 +160,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       };
     });
   };
+
   const incrementGenerations = () => {
     setProfile((prev) => {
       if (!prev) return prev;
@@ -137,8 +189,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   const handleSignup = async (email: string, password: string) => {
     if (loading) return;
-
     setLoading(true);
+
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -147,65 +199,99 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       },
     });
 
-    if (!error) {
-      setNeedsVerify(true);
-    }
+    if (!error) setNeedsVerify(true);
     setAuthError(error);
 
-    if (error) {
-      throw new Error("Error Occurred While Signing Up");
-    }
+    if (error) throw new Error("Error Occurred While Signing Up");
 
     setLoading(false);
   };
 
   const handleLogin = async (email: string, password: string) => {
     if (loading) return;
-
     setLoading(true);
+
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
 
-    console.log(error);
-
     setAuthError(error);
-
     setSession(data.session);
+    setAllowPasswordChange(false);
     setLoading(false);
   };
 
   const handleLogout = async () => {
-    const { error } = await supabase.auth.signOut();
+    await supabase.auth.signOut();
     resetAuthState();
-    setSession(null);
+  };
+
+  const sendReset = async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+
+    if (error) console.error(error);
+  };
+
+  const resetPassword = async (newPassword: string) => {
+    setLoading(true);
+
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+
+    if (error) {
+      setLoading(false);
+      console.error(error.message || "Failed to update password");
+      return;
+    }
+
+    await supabase.auth.signOut();
+
+    resetAuthState();
+    navigate("/login", { replace: true });
+
+    setLoading(false);
   };
 
   useEffect(() => {
-    // 1. On mount, get the current session
-    const getInitialSession = async () => {
-      setLoading(true);
-      const { data, error } = await supabase.auth.getSession();
-      setSession(data.session);
-      setAuthError(error);
-      setLoading(false);
-    };
-
-    getInitialSession();
-
-    // 2. Subscribe to auth changes (login, logout, refresh, etc.)
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    } = supabase.auth.onAuthStateChange(async (event, newSession) => {
+      setLoading(true);
+      console.log("Auth event:", event);
+
+      const recovery = isRecoveryFromToken(newSession?.access_token);
+      console.log(recovery);
+
+      if (recovery) {
+        setSession(newSession);
+        setAllowPasswordChange(true);
+
+        loadedProfile.current = true;
+        setProfile(null);
+
+        clearUrlHash();
+
+        setLoading(false);
+        return;
+      }
+
+      if (event === "SIGNED_OUT") {
+        resetAuthState();
+        setLoading(false);
+        return;
+      }
+
+      setAllowPasswordChange(false);
       setSession(newSession);
+      setLoading(false);
     });
 
-    // 3. Cleanup on unmount
     return () => {
       subscription.unsubscribe();
     };
-  }, []);
+  }, [navigate]);
 
   const authMemo: AuthState = useShallowMemo({
     handleLogin,
@@ -214,12 +300,15 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     resendVerification,
     decrementGenerations,
     incrementGenerations,
+    authMode,
     bannerOpen,
     setBannerOpen,
-    loading,
     session,
     needsVerify,
     profile,
+    sendReset,
+    resetPassword,
+    allowPasswordChange,
     resetAuthState,
   });
 

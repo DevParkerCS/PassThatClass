@@ -26,11 +26,11 @@ export const QuizContent = () => {
 
   // Fetch quiz questions once per mount
   useEffect(() => {
-    if (!auth.loading && auth.session && !quizzesFetched.current && quizId) {
+    if (auth.authMode === "authed" && !quizzesFetched.current && quizId) {
       quizzesFetched.current = true;
       contentCtx.callQuizContent(quizId);
     }
-  }, [auth.loading, auth.session, quizId, contentCtx]);
+  }, [auth.authMode, quizId, contentCtx]);
 
   // Sync questions from context
   useEffect(() => {
@@ -49,10 +49,10 @@ export const QuizContent = () => {
 
   // Redirect if not logged in
   useEffect(() => {
-    if (!auth.loading && !auth.session) {
+    if (auth.authMode === "anon" || auth.authMode === "recovery") {
       nav("/login");
     }
-  }, [auth.session, auth.loading, nav]);
+  }, [auth.authMode, nav]);
 
   if (!classId || !quizId) {
     return <div>Quiz Not Found</div>;

@@ -124,8 +124,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     if (authError?.code === "email_not_confirmed") setNeedsVerify(true);
   }, [authError]);
 
-  const loadProfile = async (token?: string | null) => {
-    const accessToken = token ?? session?.access_token ?? null;
+  const loadProfile = async () => {
+    const accessToken = session?.access_token;
     if (!accessToken) return;
 
     setLoading(true);
@@ -152,7 +152,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   // Load profile once when authed (not recovery)
   useEffect(() => {
     if (!loading && session && !allowPasswordChange && !loadedProfile.current) {
-      loadProfile(session.access_token);
+      loadProfile();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, loading, allowPasswordChange]);

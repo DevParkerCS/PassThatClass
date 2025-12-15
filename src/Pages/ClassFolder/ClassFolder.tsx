@@ -34,7 +34,6 @@ export const ClassFolder = () => {
     }
 
     if (auth.authMode === "authed" && !content.contentLoadStatus[classId]) {
-      // first load
       getContent(classId);
     }
 

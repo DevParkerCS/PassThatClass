@@ -73,9 +73,9 @@
   }
 
   .exitBtn {
-    position: sticky; /* ✅ stays accessible when scrolling */
+    position: absolute;
     top: 0;
-    margin-left: auto;
+    right: 0;
     width: fit-content;
 
     font-size: 1.15rem;

@@ -155,12 +155,16 @@ export const ContentProvider = ({ children }: DataProviderProps) => {
       if (hasGenerating(classId)) {
         // still generating → schedule next check
         setTimeout(async () => {
-          await fetchContent(
-            classId,
-            setContentById,
-            auth.session?.access_token
-          );
-          poll();
+          try {
+            await fetchContent(
+              classId,
+              setContentById,
+              auth.session?.access_token
+            );
+          } catch (e) {
+          } finally {
+            poll();
+          }
         }, 10000);
       } else {
         pollingRef.current[classId] = false;

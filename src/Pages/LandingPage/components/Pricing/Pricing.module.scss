@@ -1,3 +1,4 @@
+@use "../../../../styles/mixins.scss" as *;
 @import "../../../../styles/variables.module.scss";
 
 .sectionCardsWrapper {
@@ -5,6 +6,17 @@
   gap: 1rem;
   margin-top: 1rem;
   align-items: center;
+  justify-content: center;
+  flex-wrap: wrap; // ✅ wraps on smaller screens
+  width: 100%;
+
+  @include respond($bp-md) {
+    gap: 0.75rem;
+  }
+
+  @include respond($bp-sm) {
+    gap: 0.5rem;
+  }
 }
 
 .sectionCard {
@@ -14,14 +26,44 @@
   box-shadow: $sm-dark-shadow;
   border: 1px solid var(--light-border);
   color: var(--text-secondary);
-  width: 400px;
-  height: 450px;
+
+  // ✅ responsive sizing (no fixed width/height)
+  flex: 1 1 340px;
+  max-width: 420px;
+  min-height: 450px;
+  max-height: 450px;
+
+  @include respond($bp-md) {
+    padding: 1.25rem;
+    flex: 1 1 300px;
+    max-width: 100%;
+    min-height: 420px;
+  }
+
+  @include respond($bp-sm) {
+    padding: 1rem;
+    flex: 1 1 100%;
+    min-height: auto;
+  }
 
   &.proSection {
-    height: calc(450px + 3rem);
+    // ✅ keep Pro taller on desktop/tablet, but don't force height on mobile
+    min-height: calc(450px + 3rem);
+
+    @include respond($bp-md) {
+      min-height: calc(420px + 2rem);
+    }
+
+    @include respond($bp-sm) {
+      min-height: auto;
+    }
 
     .priceSub {
       margin-bottom: calc(3rem / 1.25);
+
+      @include respond($bp-sm) {
+        margin-bottom: 0.75rem;
+      }
     }
   }
 }
@@ -29,13 +71,21 @@
 .cta {
   width: 100%;
   font-size: 1.25rem;
-  padding: 0.5rem;
+  padding: 0.6rem 0.75rem;
   border-radius: var(--mid-radius);
   border: 1px solid var(--cyan-soft);
   cursor: pointer;
   background-color: var(--cyan-trans);
   color: var(--text-main);
   transition: all 0.1s linear;
+
+  @include respond($bp-md) {
+    font-size: 1.1rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1rem;
+  }
 
   &:hover {
     background-color: var(--cyan-soft);
@@ -46,6 +96,14 @@
 .priceName {
   font-size: 1.75rem;
   color: var(--text-main);
+
+  @include respond($bp-md) {
+    font-size: 1.5rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1.35rem;
+  }
 }
 
 .price {
@@ -53,14 +111,30 @@
   color: var(--text-main);
   margin: 1rem 0rem;
 
+  @include respond($bp-md) {
+    font-size: 2.1rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1.9rem;
+  }
+
   .priceMonth {
     font-size: 0.8rem;
     color: var(--text-secondary);
+
+    @include respond($bp-sm) {
+      font-size: 0.75rem;
+    }
   }
 }
 
 .priceSub {
   margin-top: 0.5rem;
+
+  @include respond($bp-sm) {
+    margin-top: 0.35rem;
+  }
 }
 
 .cardList {
@@ -70,11 +144,23 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
+
+  @include respond($bp-sm) {
+    gap: 0.75rem;
+  }
 }
 
 .listItem {
   font-size: 1rem;
   color: var(--text-secondary);
+
+  @include respond($bp-md) {
+    font-size: 0.95rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 0.9rem;
+  }
 
   .itemBold {
     font-weight: bold;
@@ -85,8 +171,10 @@
 .priceItem {
   display: flex;
   gap: 0.5rem;
+  align-items: flex-start;
 
   .itemIcon {
     color: var(--cyan-accent);
+    margin-top: 0.15rem;
   }
 }

@@ -1,7 +1,19 @@
+@import "../../../../../styles/mixins.scss";
+
 .gradeInput {
   font-size: 1.25rem;
   color: var(--text-secondary);
   position: relative;
+  width: 100%;
+  min-width: 0;
+
+  @include respond($bp-md) {
+    font-size: 1.1rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1rem;
+  }
 }
 
 .chosenGrade {
@@ -10,33 +22,105 @@
   padding: 1rem;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   cursor: pointer;
+  border-radius: var(--mid-radius);
+  user-select: none;
+
+  /* keep long grade names from pushing arrow offscreen */
+  span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  span:last-child {
+    flex: 0 0 auto;
+    margin-left: 0.75rem;
+    opacity: 0.85;
+  }
+
+  @include respond($bp-md) {
+    padding: 0.85rem;
+  }
+
+  @include respond($bp-sm) {
+    padding: 0.75rem;
+    border-radius: 14px;
+  }
+
+  &:hover {
+    border-color: var(--highlight-border);
+  }
 }
 
 .gradesWrapper {
   list-style: none;
   position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  width: 100%;
+  padding: 0;
+  margin: 0;
+
   display: flex;
   flex-direction: column;
-  left: 0;
-  padding: 0;
-  transition: all 0.1s linear;
+
+  /* ✅ animate open/close */
   max-height: 0px;
   overflow: hidden;
-  width: 100%;
+  transition: max-height 0.15s ease;
+
+  /* ✅ keep it above other elements */
+  z-index: 50;
+
+  /* ✅ make dropdown feel like part of the control */
+  border-radius: var(--mid-radius);
+  border: 1px solid transparent;
 
   &.active {
-    max-height: 300px;
+    max-height: 320px;
+    border-color: var(--light-border);
+    box-shadow: 0 10px 18px rgba(0, 0, 0, 0.35);
   }
 
-  .grade {
-    background-color: var(--third-layer);
-    padding: 0.5rem;
-    transition: all 0.1s linear;
-    cursor: pointer;
+  @include respond($bp-sm) {
+    border-radius: 14px;
+  }
+}
 
-    &:hover {
-      background-color: var(--third-highlight);
-    }
+.grade {
+  background-color: var(--third-layer);
+  padding: 0.6rem 0.75rem;
+  transition: background-color 0.1s linear;
+  cursor: pointer;
+
+  /* make long labels behave */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  &:hover {
+    background-color: var(--third-highlight);
+  }
+
+  /* first/last rounding so it looks like a menu */
+  &:first-child {
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+  }
+
+  &:last-child {
+    border-bottom-left-radius: inherit;
+    border-bottom-right-radius: inherit;
+  }
+
+  @include respond($bp-md) {
+    padding: 0.55rem 0.7rem;
+  }
+
+  @include respond($bp-sm) {
+    padding: 0.55rem 0.65rem;
   }
 }

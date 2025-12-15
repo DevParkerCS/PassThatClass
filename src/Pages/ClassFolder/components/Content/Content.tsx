@@ -40,7 +40,7 @@ export const Content = ({ classId }: ContentProps) => {
   }, [quizId, content.contentById]);
 
   useEffect(() => {
-    if (activeModal === "content") {
+    if (activeModal !== null) {
       if (selectedInfo?.type === "quiz")
         content.callQuizContent(selectedInfo.id);
 

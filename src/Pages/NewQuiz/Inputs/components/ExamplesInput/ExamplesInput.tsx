@@ -22,7 +22,7 @@ export const ExamplesInput = ({
         * This will allow questions to be generated outside of your exact notes
       </p>
       <div
-        className={styles.checkbox}
+        className={`${styles.checkbox} ${genExamples ? styles.checked : ""}`}
         id="gen-ex"
         onClick={() => setGenExamples(!genExamples)}
       >

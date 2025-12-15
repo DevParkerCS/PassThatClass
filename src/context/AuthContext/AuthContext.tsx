@@ -29,23 +29,66 @@ export type AuthProviderProps = {
 
 const supabaseUrl = process.env.REACT_APP_SUPABASE_URL as string;
 const supabaseAnonKey = process.env.REACT_APP_SUPABASE_ANON_KEY as string;
+
 export type AuthMode = "loading" | "anon" | "recovery" | "authed";
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+// recovery persistence (only for password reset flow)
 const RECOVERY_KEY = "ptc_recovery_at";
-const RECOVERY_TTL_MS = 60 * 60 * 1000;
+const RECOVERY_TTL_MS = 60 * 60 * 1000; // 1 hour
+
+function getAuthLinkType(): string | null {
+  // Supabase often uses URL hash for these params
+  const s = `${window.location.search || ""}&${window.location.hash || ""}`;
+  const match = s.match(/(?:^|[?#&])type=([^&]+)/);
+  return match ? decodeURIComponent(match[1]) : null; // "recovery", "signup", etc.
+}
+
+function setRecoveryFlag() {
+  localStorage.setItem(RECOVERY_KEY, String(Date.now()));
+}
+
+function clearRecoveryFlag() {
+  localStorage.removeItem(RECOVERY_KEY);
+}
+
+function hasValidRecoveryFlag() {
+  const raw = localStorage.getItem(RECOVERY_KEY);
+  if (!raw) return false;
+  const t = Number(raw);
+  if (!Number.isFinite(t)) return false;
+
+  const ok = Date.now() - t <= RECOVERY_TTL_MS;
+  if (!ok) localStorage.removeItem(RECOVERY_KEY);
+  return ok;
+}
+
+function clearUrlHash() {
+  if (window.location.hash) {
+    window.history.replaceState(
+      null,
+      document.title,
+      window.location.pathname + window.location.search
+    );
+  }
+}
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
   const navigate = useNavigate();
 
   const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true); // “global auth/profile busy”
   const [needsVerify, setNeedsVerify] = useState(false);
   const [authError, setAuthError] = useState<AuthError | null>(null);
   const [profile, setProfile] = useState<ProfileResponse | null>(null);
+
   const loadedProfile = useRef(false);
+  const lastUserId = useRef<string | null>(null);
+
   const [bannerOpen, setBannerOpen] = useState(false);
   const [allowPasswordChange, setAllowPasswordChange] = useState(false);
+
   const authMode: AuthMode = useMemo(() => {
     if (loading) return "loading";
     if (!session) return "anon";
@@ -53,60 +96,22 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     return "authed";
   }, [loading, session, allowPasswordChange]);
 
-  const RECOVERY_KEY = "ptc_recovery_at";
-  const RECOVERY_TTL_MS = 60 * 60 * 1000; // 1 hour
-
-  const getAuthLinkType = (): string | null => {
-    // Supabase often uses URL hash for these params
-    const s = `${window.location.search || ""}&${window.location.hash || ""}`;
-    const match = s.match(/(?:^|[?#&])type=([^&]+)/);
-    return match ? decodeURIComponent(match[1]) : null; // e.g. "recovery", "signup", "magiclink"
-  };
-
-  const setRecoveryFlag = () => {
-    localStorage.setItem(RECOVERY_KEY, String(Date.now()));
-  };
-
-  const clearRecoveryFlag = () => {
-    localStorage.removeItem(RECOVERY_KEY);
-  };
-
-  const hasValidRecoveryFlag = () => {
-    const raw = localStorage.getItem(RECOVERY_KEY);
-    if (!raw) return false;
-    const t = Number(raw);
-    if (!Number.isFinite(t)) return false;
-
-    const ok = Date.now() - t <= RECOVERY_TTL_MS;
-    if (!ok) localStorage.removeItem(RECOVERY_KEY);
-    return ok;
-  };
-
-  const clearUrlHash = () => {
-    if (window.location.hash) {
-      window.history.replaceState(
-        null,
-        document.title,
-        window.location.pathname + window.location.search
-      );
-    }
-  };
-
   const resetAuthState = () => {
     clearRecoveryFlag();
     setSession(null);
-    setLoading(false);
     setNeedsVerify(false);
     setAuthError(null);
     setProfile(null);
     loadedProfile.current = false;
+    lastUserId.current = null;
     setBannerOpen(false);
     setAllowPasswordChange(false);
+    setLoading(false);
   };
 
+  // Keep banner in sync
   useEffect(() => {
     if (!profile) return;
-
     setBannerOpen(
       profile.generations_remaining_this_period <= 0 &&
         profile.plan.id === "free" &&
@@ -114,18 +119,15 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     );
   }, [profile, authMode]);
 
+  // If we get “email not confirmed”, show verify UI
   useEffect(() => {
-    if (authError === undefined) return;
     if (authError?.code === "email_not_confirmed") setNeedsVerify(true);
   }, [authError]);
 
-  useEffect(() => {
-    if (!loading && session && !allowPasswordChange && !loadedProfile.current) {
-      loadProfile();
-    }
-  }, [session, loading, allowPasswordChange]);
+  const loadProfile = async (token?: string | null) => {
+    const accessToken = token ?? session?.access_token ?? null;
+    if (!accessToken) return;
 
-  const loadProfile = async () => {
     setLoading(true);
     loadedProfile.current = true;
 
@@ -133,23 +135,27 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       const res = await axios.get(
         `${process.env.REACT_APP_BACKEND_API}/user/profile`,
         {
-          headers: {
-            Authorization: session?.access_token
-              ? `Bearer ${session.access_token}`
-              : "",
-          },
+          headers: { Authorization: `Bearer ${accessToken}` },
         }
       );
 
       const data: ProfileResponse = res.data;
       setProfile(data);
-      setLoading(false);
     } catch (e) {
       loadedProfile.current = false;
       console.error(e);
+    } finally {
       setLoading(false);
     }
   };
+
+  // Load profile once when authed (not recovery)
+  useEffect(() => {
+    if (!loading && session && !allowPasswordChange && !loadedProfile.current) {
+      loadProfile(session.access_token);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, loading, allowPasswordChange]);
 
   const decrementGenerations = () => {
     setProfile((prev) => {
@@ -183,11 +189,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         },
       });
 
-      if (error) {
-        setAuthError(error);
-        return;
-      }
-    } catch (e) {
+      if (error) setAuthError(error);
+    } catch {
       setAuthError({ message: "Something went wrong. Try again." } as any);
     }
   };
@@ -195,8 +198,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const handleSignup = async (email: string, password: string) => {
     if (loading) return;
     setLoading(true);
+    setAuthError(null);
 
-    const { data, error } = await supabase.auth.signUp({
+    const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -205,11 +209,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     });
 
     if (!error) setNeedsVerify(true);
-    setAuthError(error);
-
-    if (error) {
-      setAuthError(error);
-    }
+    if (error) setAuthError(error);
 
     setLoading(false);
   };
@@ -217,32 +217,49 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const handleLogin = async (email: string, password: string) => {
     if (loading) return;
     setLoading(true);
+    setAuthError(null);
 
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
 
-    setAuthError(error);
+    if (error) {
+      setAuthError(error);
+      setLoading(false);
+      return;
+    }
+
+    // Successful login: clear any stale “verify” UI + recovery state
+    setNeedsVerify(false);
+    clearRecoveryFlag();
     setAllowPasswordChange(false);
 
-    if (!error) {
-      clearRecoveryFlag();
-      setAllowPasswordChange(false);
-      setSession(data.session);
+    // Set session immediately (onAuthStateChange will also fire; this keeps UI snappy)
+    setSession(data.session);
+
+    // Reset profile tracking so we refetch for this user
+    const nextUserId = data.session?.user?.id ?? null;
+    if (nextUserId !== lastUserId.current) {
+      lastUserId.current = nextUserId;
+      loadedProfile.current = false;
+      setProfile(null);
     }
 
     setLoading(false);
   };
 
   const handleLogout = async () => {
+    setLoading(true);
+    setAuthError(null);
+
     const { error } = await supabase.auth.signOut();
 
-    if (error) {
-      setAuthError(error);
-    } else {
-      resetAuthState();
-    }
+    // Even if signOut errors (network, etc), clear local UI state so you don’t get “stuck authed”
+    if (error) setAuthError(error);
+
+    resetAuthState();
+    // resetAuthState already sets loading false
   };
 
   const sendReset = async (email: string) => {
@@ -255,9 +272,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   const resetPassword = async (newPassword: string) => {
     setLoading(true);
+    setAuthError(null);
 
     const { error } = await supabase.auth.updateUser({ password: newPassword });
-
     if (error) {
       setAuthError(error);
       setLoading(false);
@@ -269,53 +286,73 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
     resetAuthState();
     navigate("/login", { replace: true });
-    setLoading(false);
   };
 
+  // ✅ Source of truth for session + recovery mode
   useEffect(() => {
+    // Initialize immediately so you don’t get stuck in loading if events are slow
+    (async () => {
+      const { data } = await supabase.auth.getSession();
+      const initial = data.session ?? null;
+      setSession(initial);
+
+      // If user refreshed during recovery flow, allow it (via flag)
+      const recoveryLater = !!initial && hasValidRecoveryFlag();
+      if (recoveryLater) setAllowPasswordChange(true);
+
+      // Track user changes for profile reload
+      const uid = initial?.user?.id ?? null;
+      lastUserId.current = uid;
+
+      setLoading(false);
+    })();
+
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, newSession) => {
-      setLoading(true);
-
       if (event === "SIGNED_OUT") {
         resetAuthState();
         return;
       }
 
+      // If the user changes (or goes null), reset profile tracking
+      const nextUserId = newSession?.user?.id ?? null;
+      if (nextUserId !== lastUserId.current) {
+        lastUserId.current = nextUserId;
+        loadedProfile.current = false;
+        setProfile(null);
+      }
+
+      setSession(newSession);
+
       const urlType = getAuthLinkType();
 
-      // Only treat "recovery" as recovery.
+      // Only treat these as recovery:
       const recoveryNow =
         event === "PASSWORD_RECOVERY" || urlType === "recovery";
 
-      // After refresh, Supabase may only emit INITIAL_SESSION
       const recoveryLater =
         event === "INITIAL_SESSION" && !!newSession && hasValidRecoveryFlag();
 
       const isRecovery = (!!newSession && recoveryNow) || recoveryLater;
 
-      setSession(newSession);
-
       if (isRecovery) {
-        // persist flag only when we *know* it's recovery from URL/event
         if (recoveryNow) setRecoveryFlag();
-
         setAllowPasswordChange(true);
+
+        // Don’t load profile during recovery
         loadedProfile.current = true;
         setProfile(null);
+
         clearUrlHash();
-        setLoading(false);
         return;
       }
 
-      // Not recovery:
+      // Not recovery
       setAllowPasswordChange(false);
-
-      // If we’re here via signup confirmation or normal session, remove hash
+      clearRecoveryFlag();
+      setNeedsVerify(false);
       clearUrlHash();
-
-      setLoading(false);
     });
 
     return () => subscription.unsubscribe();

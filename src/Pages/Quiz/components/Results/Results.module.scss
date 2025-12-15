@@ -1,8 +1,20 @@
+@use "../../../../styles/mixins.scss" as *;
+@import "../../../../styles/variables.module.scss";
+
 .resultTxt {
   font-size: 2rem;
   color: var(--text-secondary);
   text-align: center;
   margin-bottom: 1rem;
+
+  @include respond($bp-md) {
+    font-size: 1.6rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1.25rem;
+    margin-bottom: 0.75rem;
+  }
 }
 
 .contentWrapper {
@@ -12,43 +24,116 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: center;
   gap: 2.5rem;
   box-shadow: 0px 1px 10px rgba(darkgray, 0.5);
+  align-items: center;
+
+  /* ✅ don’t shrink weirdly */
+  width: 100%;
+  max-width: 900px;
+
+  @include respond($bp-md) {
+    padding: 1.5rem 1.5rem;
+    gap: 2rem;
+  }
+
+  @include respond($bp-sm) {
+    padding: 1.1rem 1rem;
+    gap: 1.5rem;
+    border-radius: var(--mid-radius);
+  }
 }
 
 .resultsWrapper {
   display: flex;
   align-items: center;
   gap: 2rem;
+  width: 100%;
 
-  .infoTitle {
-    font-size: 1.5rem;
-    color: var(--text-secondary);
-    margin-bottom: 1rem;
-    font-weight: bold;
+  @include respond($bp-md) {
+    gap: 1.5rem;
   }
 
-  .infoTxtWrapper {
-    background-color: var(--sec-layer);
-    border-radius: var(--mid-radius);
-    padding: 1rem 1.5rem;
+  @include respond($bp-sm) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.25rem;
+  }
+}
+
+.infoTitle {
+  font-size: 1.5rem;
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+  font-weight: bold;
+
+  @include respond($bp-md) {
+    font-size: 1.25rem;
   }
 
-  .infoTxt {
-    color: var(--text-secondary);
-    font-size: 1.5rem;
+  @include respond($bp-sm) {
+    font-size: 1.1rem;
+    text-align: center;
+    margin-bottom: 0.75rem;
+  }
+}
+
+.infoTxtsWrapper {
+  display: flex;
+  gap: 2rem;
+
+  @include respond($bp-md) {
+    gap: 1rem;
   }
 
-  .infoValue {
-    margin-top: 1rem;
-    font-size: 2rem;
-    font-weight: bold;
-    columns: var(--text-main);
+  @include respond($bp-sm) {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+}
+
+.infoTxtWrapper {
+  background-color: var(--sec-layer);
+  border-radius: var(--mid-radius);
+  padding: 1rem 1.5rem;
+  min-width: 220px;
+
+  @include respond($bp-md) {
+    padding: 0.85rem 1rem;
+    min-width: 0;
+    flex: 1;
   }
 
-  .infoTxtsWrapper {
-    display: flex;
-    gap: 2rem;
+  @include respond($bp-sm) {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+.infoTxt {
+  color: var(--text-secondary);
+  font-size: 1.5rem;
+
+  @include respond($bp-md) {
+    font-size: 1.2rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1.05rem;
+  }
+}
+
+.infoValue {
+  margin-top: 0.6rem;
+  font-size: 2rem;
+  font-weight: bold;
+  color: var(--text-main);
+
+  @include respond($bp-md) {
+    font-size: 1.6rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1.35rem;
   }
 }

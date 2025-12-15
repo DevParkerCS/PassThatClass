@@ -3,10 +3,7 @@
 
 .modalBackground {
   position: fixed;
-  width: 100%;
-  height: 100%;
-  left: 0;
-  top: 0;
+  inset: 0;
   background-color: var(--bg-trans);
   cursor: pointer;
   z-index: 99;
@@ -14,6 +11,10 @@
 
 .loadingWrapper {
   height: 200px;
+
+  @include respond($bp-sm) {
+    height: 160px;
+  }
 }
 
 .modalWrapper {
@@ -29,9 +30,14 @@
   overflow: hidden;
   border: 1px solid var(--light-border);
 
-  @include respond($bp-md) {
-    max-height: 70%;
+  max-height: min(70vh, 900px);
+  display: flex;
+  flex-direction: column;
+
+  /* scrolling inside the modal, not the page */
+  .outsideWrapper {
     overflow: auto;
+    @include scrollbar;
   }
 
   .modalTitle {
@@ -40,8 +46,14 @@
     width: fit-content;
     margin-bottom: 1rem;
 
+    @include respond($bp-md) {
+      font-size: 2.1rem;
+      margin-bottom: 0.75rem;
+    }
+
     @include respond($bp-sm) {
-      font-size: 2rem;
+      font-size: 1.6rem;
+      margin-bottom: 0.6rem;
     }
   }
 }
@@ -51,19 +63,36 @@
   position: relative;
   min-height: 180px;
 
+  @include respond($bp-md) {
+    padding: 0.9rem;
+  }
+
+  @include respond($bp-sm) {
+    padding: 0.85rem;
+    min-height: 150px;
+  }
+
   .exitBtn {
-    position: absolute;
+    position: sticky; /* ✅ stays accessible when scrolling */
     top: 0;
-    right: 0;
-    // background-color: var(--error-red-dark);
+    margin-left: auto;
+    width: fit-content;
+
     font-size: 1.15rem;
     cursor: pointer;
     padding: 0.5rem;
     transition: all 0.1s linear;
     color: var(--text-secondary);
+    border-radius: 10px;
+    z-index: 5;
 
     &:hover {
       background-color: var(--error-red);
+    }
+
+    @include respond($bp-sm) {
+      font-size: 1.05rem;
+      padding: 0.45rem;
     }
   }
 }
@@ -71,21 +100,23 @@
 .infoCtaWrapper {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 1rem;
 
   @include respond($bp-md) {
     flex-direction: column-reverse;
     align-items: flex-start;
-    gap: 0.5rem;
+    gap: 0.6rem;
   }
 }
 
 .infoWrapper {
   display: flex;
   gap: 1rem;
+  flex-wrap: wrap; /* ✅ prevents overflow when narrow */
 
   @include respond($bp-md) {
-    gap: 0.5rem;
+    gap: 0.6rem;
   }
 
   @include respond($bp-sm) {
@@ -98,11 +129,25 @@
     padding: 0.5rem 0.75rem;
     border-radius: var(--content-radius);
     box-shadow: $sm-dark-shadow;
+    border: 1px solid var(--light-border);
+
+    @include respond($bp-sm) {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+    }
   }
 
   .infoTxt {
     font-size: 1.25rem;
     color: var(--text-main);
+
+    @include respond($bp-md) {
+      font-size: 1.1rem;
+    }
+
+    @include respond($bp-sm) {
+      font-size: 1rem;
+    }
   }
 }
 
@@ -111,7 +156,11 @@
   gap: 1rem;
 
   @include respond($bp-md) {
-    gap: 0.5rem;
+    gap: 0.75rem;
+  }
+
+  @include respond($bp-sm) {
+    gap: 0.85rem;
   }
 }
 
@@ -119,9 +168,16 @@
   display: flex;
   gap: 1rem;
   margin-top: 1rem;
+  align-items: stretch;
 
   @include respond($bp-md) {
     flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  @include respond($bp-sm) {
+    margin-top: 0.85rem;
+    gap: 0.75rem;
   }
 }
 
@@ -132,6 +188,7 @@
   flex: 4;
   background-color: var(--sec-layer);
   box-shadow: $sm-dark-shadow;
+  min-width: 0; /* ✅ important for flex children */
 }
 
 .modalList {
@@ -139,20 +196,33 @@
   flex-direction: column;
   gap: 0.5rem;
   padding: 1rem;
-  max-height: 380px;
-  height: 100%;
+  max-height: 330px;
   overflow-y: auto;
 
-  @include respond($bp-sm) {
-    max-height: 180px;
+  @include scrollbar;
+
+  @include respond($bp-md) {
+    padding: 0.85rem;
+    max-height: 300px;
   }
 
-  @include scrollbar;
+  @include respond($bp-sm) {
+    padding: 0.75rem;
+    max-height: 260px; /* ✅ less “tiny” than 180px */
+  }
 }
 
 .listItem {
   font-size: 1.25rem;
   position: relative;
+
+  @include respond($bp-md) {
+    font-size: 1.1rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1rem;
+  }
 
   .itemTxt {
     @include ellipsis;
@@ -166,15 +236,18 @@
   }
 }
 
+/* Tooltip hover */
 .itemHover {
   position: absolute;
   top: 1.5rem;
-  padding: 0.15rem;
+  padding: 0.25rem 0.35rem;
   width: fit-content;
   background-color: var(--third-layer);
   display: none;
   z-index: 100;
   pointer-events: none;
+  border-radius: 10px;
+  border: 1px solid var(--light-border);
 
   &.active {
     display: block;
@@ -184,6 +257,10 @@
     font-size: 1.05rem;
     color: var(--text-main);
     font-weight: bold;
+
+    @include respond($bp-sm) {
+      font-size: 0.95rem;
+    }
   }
 }
 
@@ -192,11 +269,15 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  min-width: 0;
+
+  @include respond($bp-md) {
+    gap: 0.75rem;
+  }
 }
 
 .statWrapper {
   background-color: var(--sec-layer);
-  height: fit-content;
   padding: 1rem;
   border-radius: var(--content-radius);
   border: 1px solid var(--light-border);
@@ -205,17 +286,43 @@
   gap: 0.5rem;
   box-shadow: $sm-dark-shadow;
 
+  @include respond($bp-md) {
+    padding: 0.9rem;
+  }
+
+  @include respond($bp-sm) {
+    padding: 0.85rem;
+  }
+
   .statTitle {
     font-size: 2rem;
     color: var(--text-main);
     font-weight: bold;
     margin-bottom: 0.5rem;
+
+    @include respond($bp-md) {
+      font-size: 1.6rem;
+    }
+
+    @include respond($bp-sm) {
+      font-size: 1.25rem;
+      margin-bottom: 0.35rem;
+    }
   }
 
   .statTxt {
     font-size: 1.15rem;
     display: flex;
     justify-content: space-between;
+    gap: 0.75rem;
+
+    @include respond($bp-md) {
+      font-size: 1.05rem;
+    }
+
+    @include respond($bp-sm) {
+      font-size: 0.95rem;
+    }
 
     .statName {
       color: var(--text-secondary);
@@ -225,6 +332,14 @@
       font-size: 1.25rem;
       color: var(--text-secondary);
       font-weight: bold;
+
+      @include respond($bp-md) {
+        font-size: 1.15rem;
+      }
+
+      @include respond($bp-sm) {
+        font-size: 1.05rem;
+      }
     }
   }
 }
@@ -234,6 +349,10 @@
   flex-direction: column;
   gap: 0.5rem;
   margin-top: 1rem;
+
+  @include respond($bp-md) {
+    margin-top: 0.75rem;
+  }
 }
 
 .modalCta {
@@ -242,15 +361,30 @@
   background: transparent;
   border: 1px solid var(--green-soft);
   color: var(--text-main);
-  padding: 0.5rem 0rem;
+  padding: 0.6rem 0rem;
   border-radius: var(--mid-radius);
   cursor: pointer;
   transition: all 0.1s linear;
   box-shadow: $sm-dark-shadow;
 
+  @include respond($bp-md) {
+    font-size: 1.25rem;
+    padding: 0.55rem 0;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1.05rem;
+    padding: 0.55rem 0;
+    border-radius: 14px;
+  }
+
   &:hover {
     border-color: var(--green-accent);
     transform: translateY(-1px);
+
+    @include respond($bp-sm) {
+      transform: none; /* ✅ avoid mobile “jump” */
+    }
   }
 
   &.startBtn {
@@ -267,6 +401,14 @@
   color: var(--cyan-soft);
   transition: all 0.1s linear;
   cursor: pointer;
+
+  @include respond($bp-md) {
+    font-size: 1.25rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1.05rem;
+  }
 
   &:hover {
     color: var(--cyan-accent);

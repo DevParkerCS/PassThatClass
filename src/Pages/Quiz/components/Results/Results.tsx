@@ -86,7 +86,7 @@ export const Results = ({
   const scoreMsg = useRef(getScoreMessage(numCorrect / quizLength));
 
   return (
-    <div className={shared.contentWrapper} style={{ width: "fit-content" }}>
+    <div className={shared.contentWrapper}>
       <div>
         <h2 className={shared.quizTitle}>Quiz Results</h2>
         <p className={styles.resultTxt}>{scoreMsg.current}</p>

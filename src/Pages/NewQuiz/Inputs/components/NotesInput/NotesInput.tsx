@@ -22,9 +22,8 @@ export const NotesInput = ({ setInput, input }: NotesInputProps) => {
 
   useEffect(() => {
     if (!authCtx.profile) return;
-
     setMaxChars(authCtx.profile.plan.char_limit);
-  }, [authCtx]);
+  }, [authCtx.profile]);
 
   const handleChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
     if (e.target.value.length <= maxChars) {

@@ -1,20 +1,65 @@
-@use "../../../../../styles/mixins.scss" as mixins;
+@use "../../../../../styles/mixins.scss" as *;
 
+/* hidden input */
 .filesInput {
   display: none;
-  margin-top: 0.5rem;
+}
+
+.filesInputWrapper {
+  width: 100%;
+  min-width: 0;
+
+  cursor: pointer;
+
+  &.dragging {
+    .filesInputBtn {
+      border-color: var(--cyan-accent);
+      background-color: var(--third-layer);
+      color: var(--text-main);
+    }
+  }
 }
 
 .filesInputBtn {
   color: var(--text-secondary);
   border: 3px dotted var(--third-layer);
-  width: fit-content;
+  width: 100%;
+  max-width: 520px;
   padding: 2rem;
   text-align: center;
   font-size: 1.25rem;
-  cursor: pointer;
   border-radius: var(--mid-radius);
   margin-top: 0.5rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: center;
+  justify-content: center;
+
+  transition: all 0.12s linear;
+
+  @include respond($bp-md) {
+    max-width: 100%;
+    padding: 1.5rem;
+    font-size: 1.1rem;
+  }
+
+  @include respond($bp-sm) {
+    padding: 1.1rem;
+    font-size: 0.95rem;
+    border-radius: 16px;
+  }
+
+  /* make the icon feel sized consistently */
+  svg {
+    font-size: 1.6rem;
+    margin-bottom: 0.25rem;
+
+    @include respond($bp-sm) {
+      font-size: 1.35rem;
+    }
+  }
 }
 
 .previewGrid {
@@ -22,6 +67,14 @@
   gap: 1rem;
   margin-top: 1rem;
   flex-wrap: wrap;
+
+  @include respond($bp-md) {
+    gap: 0.75rem;
+  }
+
+  @include respond($bp-sm) {
+    gap: 0.6rem;
+  }
 
   .previewItem {
     display: flex;
@@ -32,18 +85,41 @@
     border: 1px solid var(--bright-border);
     border-radius: var(--mid-radius);
     overflow: hidden;
+    background-color: var(--sec-layer);
+
+    @include respond($bp-md) {
+      width: 110px;
+      height: 110px;
+      min-height: 110px;
+    }
+
+    @include respond($bp-sm) {
+      width: 92px;
+      height: 92px;
+      min-height: 92px;
+      border-radius: 14px;
+    }
   }
 
   .delWrapper {
     position: absolute;
-    top: 0;
-    right: 0;
+    top: 6px;
+    right: 6px;
     background-color: var(--sec-layer);
     z-index: 10;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 2px;
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--light-border);
+
+    @include respond($bp-sm) {
+      top: 5px;
+      right: 5px;
+      padding: 3px;
+      border-radius: 9px;
+    }
   }
 
   .itemDel {
@@ -51,6 +127,10 @@
     cursor: pointer;
     font-size: 1rem;
     text-align: center;
+
+    @include respond($bp-sm) {
+      font-size: 0.9rem;
+    }
   }
 
   .pdfWrapper {
@@ -59,25 +139,37 @@
     align-items: center;
     width: 100%;
     height: 100%;
-    align-items: center;
     justify-content: center;
+    padding: 0.5rem;
+    gap: 0.25rem;
 
     .pdfIcon {
       font-size: 1.75rem;
-      margin-bottom: 0.5rem;
       color: var(--text-main);
+
+      @include respond($bp-sm) {
+        font-size: 1.3rem;
+      }
     }
 
     .pdfName {
       color: var(--text-secondary);
       max-width: 100%;
-      @include mixins.ellipsis;
+      font-size: 0.9rem;
+      text-align: center;
+
+      @include respond($bp-sm) {
+        font-size: 0.75rem;
+      }
+
+      @include ellipsis;
     }
   }
 
   .previewImg {
     width: 100%;
     height: 100%;
-    color: var(--text-secondary);
+    object-fit: cover; /* ✅ prevents stretching */
+    display: block;
   }
 }

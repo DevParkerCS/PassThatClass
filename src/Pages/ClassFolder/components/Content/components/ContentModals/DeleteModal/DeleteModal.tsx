@@ -28,13 +28,10 @@ export const DeleteModal = ({
 
   useEffect(() => {
     setLoading(true);
-
-    contentCtx.contentById[classId].map((c) => {
-      if (c.id === contentId) {
-        setTitle(c.title);
-      }
-    });
-
+    const item = contentCtx.contentById[classId]?.find(
+      (c) => c.id === contentId
+    );
+    setTitle(item?.title ?? "");
     setLoading(false);
   }, [contentId, classId, contentCtx.contentById]);
 

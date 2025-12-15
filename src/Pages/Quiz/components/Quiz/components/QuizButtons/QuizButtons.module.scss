@@ -1,14 +1,28 @@
+@use "../../../../../../styles/mixins.scss" as *;
+@import "../../../../../../styles/variables.module.scss";
+
 .btnsWrapper {
   background-color: var(--sec-layer);
   width: 100%;
   display: flex;
   justify-content: space-between;
+  gap: 1rem;
   padding: 1rem;
   border-top: 1px solid var(--light-border);
 
+  @include respond($bp-md) {
+    padding: 0.85rem;
+    gap: 0.75rem;
+  }
+
+  @include respond($bp-sm) {
+    padding: 0.75rem;
+    gap: 0.6rem;
+  }
+
   .quizBtn {
     font-size: 1.5rem;
-    padding: 0.5rem;
+    padding: 0.6rem 0.75rem;
     width: 150px;
     border-radius: 30px;
     background-color: var(--third-layer);
@@ -16,20 +30,59 @@
     border: none;
     cursor: pointer;
     box-shadow: 0 4px 5px rgba(0, 0, 0, 0.4);
-    transition: all 0.15s;
+    transition: transform 0.15s, background-color 0.15s, box-shadow 0.15s;
     border: 1px solid var(--third-highlight);
+    white-space: nowrap;
+
+    @include respond($bp-md) {
+      font-size: 1.25rem;
+      width: 135px;
+      padding: 0.55rem 0.7rem;
+      border-radius: 26px;
+    }
+
+    @include respond($bp-sm) {
+      font-size: 1.05rem;
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border-radius: 18px;
+    }
 
     &.inactive {
       background-color: var(--bg-trans);
       cursor: default;
       border: 1px solid transparent;
       color: var(--text-secondary);
+      box-shadow: none;
+      transform: none;
     }
 
     &:not(.inactive):hover {
       background-color: var(--third-highlight);
       transform: translateY(-1px);
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+
+      @include respond($bp-sm) {
+        // ✅ mobile: no hover lift (prevents jitter)
+        transform: none;
+        box-shadow: 0 4px 5px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    &:not(.inactive):active {
+      transform: translateY(0px);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+
+      @include respond($bp-sm) {
+        transform: scale(0.99);
+      }
+    }
+  }
+
+  @include respond($bp-sm) {
+    flex-direction: row;
+    .quizBtn {
+      width: 50%;
     }
   }
 }

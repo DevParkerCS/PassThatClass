@@ -1,25 +1,74 @@
+@use "../../../../styles/mixins.scss" as *;
+
 .worksCard {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+
   width: 200px;
   height: 200px;
+  padding: 0.75rem;
+
   color: var(--text-secondary);
+
+  @include respond($bp-md) {
+    width: 170px;
+    height: 170px;
+    padding: 0.65rem;
+  }
+
+  @include respond($bp-sm) {
+    width: 100%;
+    height: auto;
+    min-height: 140px;
+    padding: 0.9rem;
+  }
 }
 
 .worksIcon {
   font-size: 2rem;
   flex: 1;
+  display: flex;
+  align-items: center;
+
+  @include respond($bp-md) {
+    font-size: 1.75rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1.6rem;
+    flex: 0 0 auto;
+    margin-bottom: 0.25rem;
+  }
 }
 
 .worksTxt {
   flex: 1;
   font-size: 1.25rem;
   text-align: center;
+  line-height: 1.3;
+
+  @include respond($bp-md) {
+    font-size: 1.1rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1rem;
+    flex: 0 0 auto;
+  }
 }
 
 .worksArrow {
   color: var(--cyan-accent);
   font-size: 1.25rem;
+
+  @include respond($bp-md) {
+    font-size: 1.1rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1rem;
+    transform: rotate(90deg);
+  }
 }

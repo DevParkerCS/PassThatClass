@@ -1,3 +1,4 @@
+@use "../../../../styles/mixins.scss" as *;
 @import "../../../../styles/variables.module.scss";
 
 .quizWrapper {
@@ -12,6 +13,7 @@
 
 .quizContent {
   display: flex;
+  align-items: stretch;
 }
 
 /* Optional modifier if you ever need extra styles in reviewing mode */
@@ -22,8 +24,8 @@
 .incorrectWrapper {
   background-color: var(--sec-layer);
   border-right: 1px solid var(--light-border);
-  max-width: 180px;
-  min-width: 180px;
+  width: 180px; // fixed sidebar width on desktop
+  flex: 0 0 180px;
   overflow-y: auto;
 
   .incorrectTitle {
@@ -32,17 +34,19 @@
     color: var(--text-secondary);
     font-weight: bold;
     margin: 1rem;
-    margin-bottom: 2rem;
-    overflow: auto;
+    margin-bottom: 1.25rem;
   }
 
   .incorrectItems {
+    display: flex;
+    flex-direction: column;
+
     .incorrectItem {
       border-bottom: 1px solid var(--light-border);
       text-align: center;
-      font-size: 1.25rem;
+      font-size: 1.1rem;
       color: var(--text-secondary);
-      padding: 0.5rem;
+      padding: 0.6rem 0.5rem;
       cursor: pointer;
       background-color: var(--sec-layer);
       transition: all 0.1s linear;
@@ -57,4 +61,65 @@
 .questionsWrapper {
   width: 100%;
   height: fit-content;
+  min-width: 0;
+}
+
+/* ---------- Tablet + down ---------- */
+@include respond($bp-md) {
+  .incorrectWrapper {
+    width: 160px;
+    flex-basis: 160px;
+
+    .incorrectTitle {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .incorrectItems .incorrectItem {
+      font-size: 1rem;
+      padding: 0.55rem 0.4rem;
+    }
+  }
+}
+
+/* ---------- Mobile ---------- */
+@include respond($bp-sm) {
+  .quizContent {
+    flex-direction: column;
+  }
+
+  .incorrectWrapper {
+    width: 100%;
+    flex: 0 0 auto;
+    border-right: none;
+    border-bottom: 1px solid var(--light-border);
+
+    /* don't use your JS maxHeight on mobile */
+    max-height: none !important;
+
+    .incorrectTitle {
+      margin: 0.75rem 0.75rem 0.5rem;
+      font-size: 1.15rem;
+      text-align: left;
+    }
+
+    .incorrectItems {
+      flex-direction: row;
+      gap: 0.5rem;
+      padding: 0 0.75rem 0.75rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      @include scrollbar;
+
+      .incorrectItem {
+        border-bottom: none;
+        border: 1px solid var(--light-border);
+        border-radius: var(--mid-radius);
+        padding: 0.45rem 0.7rem;
+        font-size: 0.95rem;
+        white-space: nowrap;
+        flex: 0 0 auto;
+      }
+    }
+  }
 }

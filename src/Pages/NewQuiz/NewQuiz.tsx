@@ -36,9 +36,9 @@ export const NewQuiz = () => {
 
   useEffect(() => {
     if (auth.authMode === "anon" || auth.authMode === "recovery") {
-      nav("/login");
+      nav("/login", { replace: true });
     }
-  }, [auth]);
+  }, [auth.authMode, nav]);
 
   if (!classId || !classesCtx.classesById[classId]) {
     return <div>Class Not Found</div>;

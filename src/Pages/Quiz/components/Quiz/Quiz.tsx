@@ -100,7 +100,12 @@ export const Quiz = ({
             {mode === "reviewing" && (
               <div
                 className={styles.incorrectWrapper}
-                style={{ maxHeight: questionsHeight ?? undefined }}
+                style={{
+                  maxHeight:
+                    window.innerWidth <= 578
+                      ? undefined
+                      : questionsHeight ?? undefined,
+                }}
               >
                 <p className={styles.incorrectTitle}>Incorrect Questions</p>
 

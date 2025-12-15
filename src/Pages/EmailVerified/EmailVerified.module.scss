@@ -1,28 +1,64 @@
+@use "../../styles/mixins.scss" as *;
 @import "../../styles/variables.module.scss";
 
 .contentWrapper {
-  width: 500px;
+  width: min(500px, 92vw);
   background-color: var(--first-layer);
   margin: 0 auto;
   margin-top: 2rem;
-  padding: 1rem;
+  padding: 1.25rem 1.25rem;
   border-radius: var(--mid-radius);
   box-shadow: $dark-shadow;
   border: 1px solid var(--light-border);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  @include respond($bp-md) {
+    margin-top: 1.5rem;
+    padding: 1.1rem 1.1rem;
+  }
+
+  @include respond($bp-sm) {
+    margin-top: 1rem;
+    padding: 1rem 0.9rem;
+    border-radius: 16px;
+  }
 }
 
 .title {
-  margin-top: 1rem;
-  font-size: 2rem;
+  margin-top: 0.25rem;
+  font-size: 2.25rem;
   color: var(--text-main);
   text-align: center;
+  line-height: 1.1;
+
+  @include respond($bp-md) {
+    font-size: 2rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1.6rem;
+  }
 }
 
 .txt {
-  margin-top: 1rem;
+  margin-top: 0.75rem;
   font-size: 1.25rem;
   color: var(--text-secondary);
   text-align: center;
+  line-height: 1.35;
+  max-width: 40ch;
+
+  @include respond($bp-md) {
+    font-size: 1.1rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1rem;
+    max-width: 32ch;
+  }
 }
 
 .ctaBtn {
@@ -30,12 +66,30 @@
   margin-top: 1rem;
   width: 100%;
   border-radius: var(--mid-radius);
-  padding: 0.5rem;
+  padding: 0.7rem 0.75rem;
   background-color: var(--cyan-soft);
   color: var(--text-main);
   border: 1px solid var(--light-border);
   transition: all 0.1s linear;
   cursor: pointer;
+
+  @include respond($bp-md) {
+    font-size: 1.1rem;
+    padding: 0.65rem 0.7rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1rem;
+    padding: 0.65rem 0.7rem;
+    border-radius: 14px;
+
+    &:hover {
+      background-color: var(--cyan-soft);
+    }
+    &:active {
+      background-color: var(--cyan-accent);
+    }
+  }
 
   &:hover {
     background-color: var(--cyan-accent);

@@ -1,3 +1,6 @@
+@use "../../../../../../styles/mixins.scss" as *;
+@import "../../../../../../styles/variables.module.scss";
+
 .outerCircle {
   padding: 1.5rem;
   background: conic-gradient(
@@ -10,6 +13,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 auto;
+
+  @include respond($bp-md) {
+    width: 190px;
+    height: 190px;
+    padding: 1.25rem;
+  }
+
+  @include respond($bp-sm) {
+    width: 160px;
+    height: 160px;
+    padding: 1rem;
+    margin: 0 auto;
+  }
 }
 
 .innerCircle {
@@ -29,6 +46,16 @@
     font-size: 3.2rem;
     font-weight: 700;
     line-height: 3.2rem;
+
+    @include respond($bp-md) {
+      font-size: 2.7rem;
+      line-height: 2.7rem;
+    }
+
+    @include respond($bp-sm) {
+      font-size: 2.2rem;
+      line-height: 2.2rem;
+    }
   }
 
   .scorePercent {
@@ -36,5 +63,13 @@
     font-size: 1.5rem;
     font-weight: 600;
     opacity: 0.9;
+
+    @include respond($bp-md) {
+      font-size: 1.25rem;
+    }
+
+    @include respond($bp-sm) {
+      font-size: 1.05rem;
+    }
   }
 }

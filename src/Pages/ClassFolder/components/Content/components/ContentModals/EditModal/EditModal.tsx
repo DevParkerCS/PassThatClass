@@ -43,14 +43,9 @@ export const EditModal = ({
   }, [contentCtx.quizMetaById, contentId]);
 
   useEffect(() => {
-    if (
-      changed === true ||
-      editedTitle === originalTitle.current ||
-      editedTitle === ""
-    )
-      return;
-
-    setChanged(true);
+    const nextChanged =
+      editedTitle.trim() !== "" && editedTitle !== originalTitle.current;
+    setChanged(nextChanged);
   }, [editedTitle]);
 
   const handleClose = () => {

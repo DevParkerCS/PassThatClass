@@ -1,7 +1,18 @@
+@use "../../../styles/mixins.scss" as *;
+
 .inputLabel {
   font-size: 1.5rem;
   color: var(--text-secondary);
   width: fit-content;
+  line-height: 1.2;
+
+  @include respond($bp-md) {
+    font-size: 1.25rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1.1rem;
+  }
 }
 
 .inputWrapper {
@@ -9,9 +20,28 @@
   flex-direction: column;
   width: 50%;
   margin-top: 0.5rem;
+  min-width: 0;
+
+  @include respond($bp-md) {
+    width: 70%;
+  }
+
+  @include respond($bp-sm) {
+    width: 100%;
+  }
 }
 
 .inputNote {
   color: var(--text-muted);
-  line-height: 1rem;
+  line-height: 1.2;
+  font-size: 1rem;
+  margin-top: 0.25rem;
+
+  @include respond($bp-md) {
+    font-size: 0.95rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 0.85rem;
+  }
 }

@@ -14,13 +14,11 @@
   width: 100%;
 }
 
-/* Wrapper that holds the <Quiz /> component */
 .quizWrapper {
   width: 100%;
-  display: none; /* hidden by default so we can show spinner/results instead */
+  display: none;
 }
 
-/* When active, make it flex so inner content can stretch */
 .quizWrapper.active {
   display: flex;
 }

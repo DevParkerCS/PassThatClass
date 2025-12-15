@@ -1,7 +1,10 @@
+@use "../../../../../styles/mixins.scss" as *;
+
 .notesWrapper {
   display: flex;
   flex-direction: column;
   width: 100%;
+  min-width: 0;
 
   .notesInput {
     height: 200px;
@@ -9,18 +12,36 @@
     border: 1px solid var(--light-border);
     outline: none;
     color: var(--text-secondary);
-    padding: 0.5rem;
+    padding: 0.75rem 0.85rem;
     border-radius: var(--mid-radius);
-    border-bottom-right-radius: 0px;
     resize: vertical;
     margin-top: 0.5rem;
 
+    line-height: 1.35;
+    font-size: 1.05rem;
+
+    /* ✅ prevents the bottom-right resize handle from looking cut off */
+    border-bottom-right-radius: var(--mid-radius);
+
     &:focus {
-      border: 1px solid var(--highlight-border);
+      border-color: var(--highlight-border);
     }
 
     &::placeholder {
       color: var(--text-muted);
+    }
+
+    @include respond($bp-md) {
+      height: 180px;
+      font-size: 1rem;
+      padding: 0.7rem 0.75rem;
+    }
+
+    @include respond($bp-sm) {
+      height: 160px;
+      font-size: 0.95rem;
+      padding: 0.65rem 0.7rem;
+      border-radius: 14px;
     }
   }
 }

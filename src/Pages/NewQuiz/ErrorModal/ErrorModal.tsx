@@ -7,17 +7,9 @@ type ErrorModalProps = {
 };
 
 export const ErrorModal = ({ error, isActive }: ErrorModalProps) => {
-  const [errorTxt, setErrorTxt] = useState(error);
-
-  useEffect(() => {
-    if (error) {
-      setErrorTxt(error);
-    }
-  }, [error]);
-
   return (
     <div className={`${styles.errorWrapper} ${isActive && styles.active}`}>
-      <p className={styles.errorTxt}>{errorTxt}</p>
+      <p className={styles.errorTxt}>{error}</p>
     </div>
   );
 };

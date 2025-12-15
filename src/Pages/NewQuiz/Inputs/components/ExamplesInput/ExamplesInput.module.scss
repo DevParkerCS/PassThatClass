@@ -1,21 +1,57 @@
+@use "../../../../../styles/mixins.scss" as *;
+
 .checkbox {
   border: 1px solid var(--light-border);
-  display: flex;
+  display: inline-flex;
   justify-content: center;
   align-items: center;
-  width: fit-content;
-  padding: 0.5rem;
+
+  width: 44px; /* ✅ good tap target */
+  height: 44px;
+  padding: 0; /* keep it perfectly square */
   border-radius: var(--mid-radius);
   cursor: pointer;
   background-color: var(--sec-layer);
   margin-top: 0.5rem;
 
+  transition: all 0.1s linear;
+  user-select: none;
+
+  &:hover {
+    border-color: var(--highlight-border);
+    background-color: var(--third-layer);
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  /* when checked, give it a clear state */
+  &.checked {
+    border-color: var(--cyan-accent);
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.15);
+  }
+
   .checkboxIcon {
     color: var(--cyan-accent);
+    font-size: 1.25rem;
     opacity: 0;
+    transform: scale(0.9);
+    transition: opacity 0.12s linear, transform 0.12s linear;
 
     &.active {
       opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @include respond($bp-sm) {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+
+    .checkboxIcon {
+      font-size: 1.15rem;
     }
   }
 }

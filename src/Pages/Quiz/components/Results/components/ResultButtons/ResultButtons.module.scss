@@ -1,28 +1,92 @@
+@use "../../../../../../styles/mixins.scss" as *;
 @import "../../../../../../styles/variables.module.scss";
+
+.resultsBtns {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+
+  // first row (Review/Retake)
+  > div:first-child {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap; // ✅ prevents overflow on smaller widths
+    width: 100%;
+  }
+
+  @include respond($bp-md) {
+    gap: 0.85rem;
+
+    > div:first-child {
+      gap: 0.75rem;
+    }
+  }
+
+  @include respond($bp-sm) {
+    gap: 0.75rem;
+
+    // ✅ stack everything on mobile
+    > div:first-child {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.6rem;
+    }
+  }
+}
 
 .resultsBtn {
   width: 250px;
   font-size: 1.5rem;
   border-radius: 15px;
   border: none;
-  margin: 0 1rem;
   padding: 1rem;
   color: var(--text-main);
   cursor: pointer;
   box-shadow: $sm-dark-shadow;
-  transition: all 0.1s linear;
+  transition: transform 0.1s linear, box-shadow 0.1s linear,
+    border-color 0.1s linear;
   background-color: transparent;
   border: 1px solid var(--cyan-soft);
+
+  // ✅ remove margin-based layout (causes mobile overflow)
+  margin: 0;
+
+  @include respond($bp-md) {
+    width: 220px;
+    font-size: 1.25rem;
+    padding: 0.85rem;
+  }
+
+  @include respond($bp-sm) {
+    width: 100%;
+    font-size: 1.05rem;
+    padding: 0.8rem;
+    border-radius: 12px;
+  }
 
   &:hover {
     border-color: var(--cyan-accent);
     transform: translateY(-1px);
     box-shadow: $dark-shadow;
+
+    @include respond($bp-sm) {
+      transform: none; // ✅ avoid jump on mobile
+      box-shadow: $sm-dark-shadow;
+    }
+  }
+
+  &:active {
+    @include respond($bp-sm) {
+      transform: scale(0.99);
+    }
   }
 }
 
 .dashboardBtnWrapper {
-  margin-top: 1rem;
+  width: 100%;
   display: flex;
   justify-content: center;
 
@@ -32,7 +96,11 @@
     border: 1px solid var(--light-border);
 
     &:hover {
-      border: 1px solid var(--highlight-border);
+      border-color: var(--highlight-border);
     }
+  }
+
+  @include respond($bp-sm) {
+    justify-content: stretch;
   }
 }

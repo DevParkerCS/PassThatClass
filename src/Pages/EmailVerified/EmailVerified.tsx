@@ -23,7 +23,7 @@ export const EmailVerified = () => {
         </p>
 
         <button className={styles.ctaBtn} onClick={handleClick}>
-          {auth.authMode === "authed" ? "Dashboard" : "Log In"}
+          {auth.authMode === "authed" ? "Go To Dashboard" : "Go To Login"}
         </button>
       </div>
     </div>

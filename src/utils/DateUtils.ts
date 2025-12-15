@@ -23,8 +23,8 @@ export const formatRelativeTime = (
       return `${diffHours}h ago`;
     }
     const mins = Math.max(diffMinutes, 0);
-    if (mins <= 1) return "1min ago";
-    return `${mins}min ago`;
+    if (mins <= 1) return "1 min ago";
+    return `${mins} min ago`;
   }
 
   // 1–29 days → days

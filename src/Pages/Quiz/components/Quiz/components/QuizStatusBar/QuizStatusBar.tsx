@@ -5,7 +5,6 @@ type QuizStatusBarProps = {
   qIndex: number;
   questions: QuizQuestionType[];
 };
-
 export const QuizStatusBar = ({ qIndex, questions }: QuizStatusBarProps) => {
   const progress = ((qIndex + 1) / questions.length) * 100;
 
@@ -16,10 +15,7 @@ export const QuizStatusBar = ({ qIndex, questions }: QuizStatusBarProps) => {
       </p>
 
       <div className={styles.statusBarWrapper}>
-        <div
-          style={{ left: `${progress}%` }}
-          className={styles.statusBar}
-        ></div>
+        <div style={{ width: `${progress}%` }} className={styles.statusBar} />
       </div>
     </div>
   );

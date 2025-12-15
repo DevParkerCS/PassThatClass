@@ -1,5 +1,4 @@
-// @import "../../../../styles/variables.module.scss";
-@use "../../../../../../../styles/mixins.scss" as mixins;
+@use "../../../../../../../styles/mixins.scss" as *;
 
 .reviewsWrapper {
   width: 100%;
@@ -8,28 +7,34 @@
   border-radius: var(--mid-radius);
   max-height: 400px;
   overflow: auto;
-  @include mixins.scrollbar;
+  @include scrollbar;
   position: relative;
 }
 
-/* Shared layout for header + rows */
+/* Desktop/tablet: header + rows share the exact same grid => perfect alignment */
 .reviewRow,
 .reviewHeader {
   display: grid;
-  grid-template-columns: 40px 1.5fr 1fr 1fr 100px; // #, Date, Score, Time, Button
+  grid-template-columns:
+    40px minmax(220px, 1.5fr) minmax(140px, 1fr) minmax(90px, 1fr)
+    110px;
   column-gap: 1rem;
   align-items: center;
   padding: 0.5rem 0.75rem;
   justify-items: center;
+
+  > * {
+    min-width: 0; // critical in grid so text can shrink
+  }
 }
 
-/* Header row */
 .reviewHeader {
   border-bottom: 1px solid var(--light-border);
   margin-bottom: 0.5rem;
   position: sticky;
+  top: 0;
+  z-index: 2;
   background-color: var(--sec-layer);
-  top: -1rem;
 
   .reviewStat {
     color: var(--text-main);
@@ -37,7 +42,7 @@
     font-weight: 600;
   }
 }
-/* Data rows */
+
 .reviewRow {
   border-bottom: 1px solid var(--light-border);
 
@@ -49,6 +54,14 @@
 .reviewStat {
   color: var(--text-secondary);
   font-size: 1rem;
+  text-align: center;
+}
+
+/* Keep date from breaking into vertical mush on desktop */
+.reviewRow > .reviewStat:nth-child(2) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .reviewCta {
@@ -62,8 +75,72 @@
   transition: all 0.1s linear;
   justify-self: end;
   font-size: 1.1rem;
+  white-space: nowrap;
 
   &:hover {
     background-color: var(--cyan-accent);
+  }
+}
+
+/* ✅ Mobile: convert each row into a 3-col layout:
+   [#] [stacked info] [Review button] */
+@include respond($bp-sm) {
+  .reviewHeader {
+    display: none;
+  }
+
+  .reviewRow {
+    /* 2 columns: # + content */
+    grid-template-columns: 28px 1fr;
+    grid-template-rows: auto auto auto auto;
+    column-gap: 0.75rem;
+    row-gap: 0.35rem;
+    justify-items: start;
+    align-items: start;
+
+    border: 1px solid var(--light-border);
+    border-radius: var(--mid-radius);
+    padding: 0.75rem;
+    margin-bottom: 0.6rem;
+  }
+
+  /* # */
+  .reviewRow > .reviewStat:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  /* Date */
+  .reviewRow > .reviewStat:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: left;
+    white-space: normal;
+  }
+
+  /* Score */
+  .reviewRow > .reviewStat:nth-child(3) {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: left;
+  }
+
+  /* Time */
+  .reviewRow > .reviewStat:nth-child(4) {
+    display: none;
+  }
+
+  /* Button below, full width */
+  .reviewCta {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    width: 100%;
+    justify-self: stretch;
+    text-align: center;
+    margin-top: 0.4rem;
+    padding: 0.55rem 0.75rem;
   }
 }

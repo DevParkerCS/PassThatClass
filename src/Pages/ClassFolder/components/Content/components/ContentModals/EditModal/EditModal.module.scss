@@ -1,4 +1,6 @@
+@use "../../../../../../../styles/mixins.scss" as *;
 @import "../../../../../../../styles/variables.module.scss";
+
 .modalContainer {
   &.saving {
     pointer-events: none;
@@ -6,7 +8,11 @@
 }
 
 .editModalWrapper {
-  width: min(600px, 80vw);
+  width: min(600px, 92vw);
+
+  @include respond($bp-sm) {
+    width: 94vw;
+  }
 }
 
 .inputsWrapper {
@@ -21,35 +27,51 @@
 }
 
 .inputLabel {
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   color: var(--text-secondary);
   width: fit-content;
   margin: 0.25rem 0rem;
+
+  @include respond($bp-sm) {
+    font-size: 1.05rem;
+  }
 }
 
 .input {
   background-color: var(--sec-layer);
   border: 1px solid var(--light-border);
-  padding: 0.5rem;
+  padding: 0.65rem 0.75rem;
   color: var(--text-main);
   font-size: 1.15rem;
   border-radius: var(--mid-radius);
   outline: none;
   width: 100%;
+  line-height: 1.25;
 
   &:focus {
     border-color: var(--highlight-border);
-    border-radius: var(--mid-radius);
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1rem;
+    padding: 0.6rem 0.65rem;
+    border-radius: 14px;
   }
 }
 
 .editBtns {
   display: flex;
   justify-content: space-between;
+  gap: 0.75rem;
   margin-top: 1rem;
 
+  @include respond($bp-sm) {
+    flex-direction: column;
+    margin-top: 0.75rem;
+  }
+
   .editBtn {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     padding: 0.75rem;
     width: 175px;
     border-radius: var(--mid-radius);
@@ -58,12 +80,30 @@
     cursor: pointer;
     transition: all 0.1s linear;
     background-color: var(--sec-layer);
+    box-shadow: $sm-dark-shadow;
 
-    &.cnclBtn {
-      border-color: var(--light-border);
+    @include respond($bp-sm) {
+      width: 100%;
+      font-size: 1.05rem;
+      border-radius: 14px;
 
       &:hover {
+        /* avoid hover “stuck” on mobile */
+        background-color: var(--sec-layer);
+      }
+      &:active {
+        transform: translateY(1px);
+      }
+    }
+
+    &.cnclBtn {
+      &:hover {
         background-color: var(--third-layer);
+      }
+      @include respond($bp-sm) {
+        &:active {
+          background-color: var(--third-layer);
+        }
       }
     }
 
@@ -73,6 +113,11 @@
       &:hover {
         background-color: var(--cyan-accent);
       }
+      @include respond($bp-sm) {
+        &:active {
+          background-color: var(--cyan-accent);
+        }
+      }
     }
 
     &.saveBtn {
@@ -81,47 +126,83 @@
       &:hover {
         background-color: var(--green-accent);
       }
+      @include respond($bp-sm) {
+        &:active {
+          background-color: var(--green-accent);
+        }
+      }
     }
   }
 }
 
+/* ✅ This should be fixed so it always centers on screen */
 .closeWrapper {
-  position: absolute;
+  position: fixed; /* was absolute */
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
   z-index: 100;
+
   background-color: var(--third-layer);
-  box-shadow: $sm-dark-shadow;
-  padding: 0.5rem;
+  box-shadow: $dark-shadow;
+  padding: 1rem;
   border-radius: var(--mid-radius);
-  width: 400px;
+  width: min(420px, 92vw);
+  border: 1px solid var(--light-border);
+
+  @include respond($bp-sm) {
+    padding: 0.9rem;
+    border-radius: 16px;
+  }
 
   .closeTxt {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     text-align: center;
-    margin-top: 0.5rem;
+    margin-top: 0.25rem;
     color: var(--text-main);
-    margin-bottom: 2rem;
-    font-weight: bold;
+    margin-bottom: 1.25rem;
+    font-weight: 800;
+    line-height: 1.25;
+
+    @include respond($bp-sm) {
+      font-size: 1.05rem;
+      margin-bottom: 1rem;
+    }
   }
 
   .closeBtn {
-    font-size: 1.25rem;
+    font-size: 1.15rem;
     width: 150px;
-    padding: 0.5rem;
+    padding: 0.6rem 0.75rem;
     color: var(--text-secondary);
     background-color: transparent;
     cursor: pointer;
     transition: all 0.1s linear;
     border-radius: var(--mid-radius);
+    border: 1px solid transparent;
+
+    @include respond($bp-sm) {
+      width: 100%;
+      font-size: 1.05rem;
+      border-radius: 14px;
+    }
 
     &.cnclBtn {
       border: 1px solid var(--cyan-soft);
-      background-color: transparent;
 
       &:hover {
         background-color: var(--cyan-soft);
+        color: var(--text-main);
+      }
+      @include respond($bp-sm) {
+        &:hover {
+          background-color: transparent;
+          color: var(--text-secondary);
+        }
+        &:active {
+          background-color: var(--cyan-soft);
+          color: var(--text-main);
+        }
       }
     }
 
@@ -130,11 +211,23 @@
 
       &:hover {
         background-color: var(--error-red);
+        color: #0b0b0b;
+      }
+      @include respond($bp-sm) {
+        &:hover {
+          background-color: transparent;
+          color: var(--text-secondary);
+        }
+        &:active {
+          background-color: var(--error-red);
+          color: #0b0b0b;
+        }
       }
     }
   }
 }
 
+/* you already add this class on the bg div */
 .closeBackground {
   z-index: 90;
   cursor: default;

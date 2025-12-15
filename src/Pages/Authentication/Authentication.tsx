@@ -1,6 +1,5 @@
 import { Dispatch, SetStateAction, useEffect, useMemo, useState } from "react";
 import styles from "./Authentication.module.scss";
-import { createClient } from "@supabase/supabase-js";
 import { Nav } from "../../components/Nav/Nav";
 import { useAuthContext } from "../../context/AuthContext/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -38,18 +37,18 @@ export const Authentication = () => {
   }, [loggingIn]);
 
   useEffect(() => {
-    if (auth.authMode === "authed") {
+    if (auth.authMode === "authed" && auth.profile) {
       nav("/dashboard");
     }
-  }, [auth.authMode, nav]);
+  }, [auth.authMode, auth.profile, nav]);
 
   useEffect(() => {
-    if (error || auth.authError) {
-      setTimeout(() => {
-        auth.setAuthError(null);
-        setError("");
-      }, 3000);
-    }
+    if (!error && !auth.authError) return;
+    const id = setTimeout(() => {
+      auth.setAuthError(null);
+      setError("");
+    }, 3000);
+    return () => clearTimeout(id);
   }, [error, auth.authError]);
 
   return (
@@ -385,13 +384,7 @@ export const Input = ({
       <label className={styles.inputLabel} htmlFor={title}>
         {title}
       </label>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
+      <div className={styles.inputRow}>
         <input
           id={title}
           type={

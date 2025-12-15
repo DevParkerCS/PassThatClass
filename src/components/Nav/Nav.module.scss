@@ -1,48 +1,150 @@
+@use "../../styles/mixins.scss" as *;
+
 .topContent {
-  top: 0;
-  left: 0;
   position: sticky;
+  top: 0;
+  z-index: 100;
   background-color: var(--dark-bg);
-  z-index: 50;
 }
 
 .navWrapper {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.5rem 1rem;
+  padding: 0.6rem 1rem;
   border-bottom: 1px solid var(--light-border);
+  gap: 1rem;
+
+  @include respond($bp-sm) {
+    padding: 0.55rem 0.85rem;
+  }
 }
 
 .navTitle {
   color: var(--text-main);
   cursor: pointer;
   transition: all 0.1s linear;
+  font-size: 1.75rem;
+  line-height: 1;
 
   &:hover {
     color: var(--cyan-accent);
+  }
+
+  @include respond($bp-md) {
+    font-size: 1.6rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1.4rem;
   }
 }
 
 .navItems {
   display: flex;
+  align-items: center;
 
   .navItem {
     color: var(--text-secondary);
-    margin: 0rem 1rem;
-    font-size: 1.25rem;
+    margin: 0rem 0.9rem;
+    font-size: 1.2rem;
     cursor: pointer;
     transition: all 0.1s linear;
+    white-space: nowrap;
 
     &:hover {
       color: var(--cyan-accent);
     }
   }
+
+  @include respond($bp-sm) {
+    display: none;
+  }
+}
+
+/* Mobile hamburger button */
+.hamburgerBtn {
+  display: none;
+  background: transparent;
+  border: 1px solid var(--light-border);
+  color: var(--text-main);
+  border-radius: 12px;
+  padding: 0.45rem 0.6rem;
+  cursor: pointer;
+  transition: all 0.1s linear;
+
+  &:hover {
+    border-color: var(--highlight-border);
+  }
+
+  @include respond($bp-sm) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+  }
+}
+
+.mobileMenu {
+  display: none;
+  @include respond($bp-sm) {
+    display: block;
+    position: relative;
+    z-index: 110;
+    max-height: 0px;
+    overflow: hidden;
+    transition: max-height 0.2s ease, border-color 0.2s ease;
+    background-color: var(--dark-bg);
+  }
+
+  &.open {
+    @include respond($bp-sm) {
+      max-height: 220px;
+      border-bottom: 1px solid var(--light-border);
+    }
+  }
+}
+
+.mobileItem {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  padding: 0.85rem 1rem;
+  cursor: pointer;
+  transition: all 0.1s linear;
+
+  &:hover {
+    background-color: var(--third-layer);
+    color: var(--text-main);
+  }
+
+  &:active {
+    background-color: var(--third-highlight);
+  }
+}
+
+/* Click-away overlay so taps close the menu */
+.mobileOverlay {
+  @include respond($bp-sm) {
+    display: block;
+    position: fixed;
+
+    top: 56px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    z-index: 90;
+    background: transparent;
+  }
 }
 
 .upgradeBanner {
   background-color: var(--cyan-soft);
-  padding: 0.5rem;
+  padding: 0.6rem 0.75rem;
   display: none;
   position: relative;
 
@@ -51,26 +153,37 @@
   }
 
   .bannerTitle {
-    font-size: 1.5rem;
+    font-size: 1.35rem;
     text-align: center;
     color: var(--text-main);
+    line-height: 1.2;
+
+    @include respond($bp-sm) {
+      font-size: 1.05rem;
+      width: 90%;
+      margin: 0 auto;
+    }
   }
 
   .bannerCta {
     color: var(--text-main);
-    font-weight: bold;
-    font-size: 1.3rem;
+    font-weight: 800;
+    font-size: 1.2rem;
     text-align: center;
     text-decoration: underline;
     cursor: pointer;
-    margin-top: 0.5rem;
+    margin-top: 0.4rem;
+
+    @include respond($bp-sm) {
+      font-size: 1rem;
+    }
   }
 
   .bannerClose {
     position: absolute;
-    top: 5px;
-    right: 5px;
-    font-size: 1.5rem;
+    top: 6px;
+    right: 8px;
+    font-size: 1.25rem;
     color: var(--text-main);
     transition: color 0.1s linear;
     cursor: pointer;
@@ -78,11 +191,5 @@
     &:hover {
       color: var(--error-red);
     }
-  }
-}
-
-@media (max-width: 578px) {
-  .navItems {
-    display: none;
   }
 }

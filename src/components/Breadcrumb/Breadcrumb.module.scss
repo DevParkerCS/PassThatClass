@@ -2,24 +2,55 @@
 
 .breadcrumb {
   display: flex;
+  align-items: center;
+  gap: 6px;
   color: var(--cyan-soft);
   font-size: 1.3rem;
-  gap: 5px;
+
+  /* ✅ allow shrinking inside flex layouts */
+  min-width: 0;
 
   @include respond($bp-sm) {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
+    gap: 5px;
+  }
+}
+
+.separator {
+  color: var(--text-secondary);
+  opacity: 0.7;
+  flex: 0 0 auto;
+}
+
+.breadcrumbItem {
+  cursor: default;
+  transition: all 0.1s linear;
+
+  /* ✅ truncation */
+  min-width: 0;
+  max-width: 18ch; // desktop cap (prevents huge class names)
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @include respond($bp-md) {
+    max-width: 14ch;
   }
 
-  .breadcrumbItem {
-    cursor: default;
-    transition: all 0.1s linear;
-
-    &.breadcrumbClickable {
-      cursor: pointer;
-
-      &:hover {
-        color: var(--cyan-accent);
-      }
-    }
+  @include respond($bp-sm) {
+    max-width: 10ch; // mobile tighter
   }
+}
+
+.breadcrumbClickable {
+  cursor: pointer;
+
+  &:hover {
+    color: var(--cyan-accent);
+  }
+}
+
+.ellipsis {
+  max-width: none; // "…" shouldn't be truncated
+  overflow: visible;
 }

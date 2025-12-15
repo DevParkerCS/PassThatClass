@@ -44,7 +44,11 @@ export const Account = () => {
               <div className={styles.itemWrapper}>
                 <p className={styles.itemTitle}>Subscription:</p>
                 <p className={styles.itemValue}>{authCtx.profile.plan.name}</p>
-                <button className={styles.itemCta}>Manage Subscription</button>
+                <button className={styles.itemCta}>
+                  {authCtx.profile.plan.id === "free"
+                    ? "Upgrade Plan"
+                    : "Manage Subscription"}
+                </button>
               </div>
               <div className={styles.itemWrapper}>
                 <p className={styles.itemTitle}>Email:</p>

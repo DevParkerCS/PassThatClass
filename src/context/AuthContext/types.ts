@@ -1,4 +1,4 @@
-import { Session } from "@supabase/supabase-js";
+import { AuthError, Session } from "@supabase/supabase-js";
 import { Dispatch, SetStateAction } from "react";
 import { AuthMode } from "./AuthContext";
 
@@ -19,6 +19,8 @@ export type AuthState = {
   needsVerify: boolean;
   profile: ProfileResponse | null;
   sendReset: (email: string) => Promise<void>;
+  authError: AuthError | null;
+  setAuthError: Dispatch<SetStateAction<AuthError | null>>;
 };
 
 export type SubscriptionStatus = "none" | "active" | "past_due" | "canceled";

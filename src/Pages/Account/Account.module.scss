@@ -1,6 +1,7 @@
 .container {
-  width: var(--app-width);
+  width: min(var(--app-width), 100%);
   margin: 0 auto;
+  padding: 0 1rem; // adds breathing room on small screens
 }
 
 .title {
@@ -12,45 +13,53 @@
   padding-bottom: 1rem;
 }
 
+.contentWrapper {
+  width: 100%;
+  margin: 0 auto;
+}
+
 .items {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 1rem;
-}
-
-.contentWrapper {
-  width: var(--app-width);
-  margin: 0 auto;
 }
 
 .itemWrapper {
   display: grid;
-  grid-template-columns: 250px 400px 300px;
   align-items: center;
-  gap: 2rem;
+  gap: 1rem 2rem;
+
+  // Desktop: label | value | CTA
+  grid-template-columns: minmax(160px, 240px) 1fr auto;
 
   .itemTitle {
     font-size: 2rem;
     color: var(--text-secondary);
+    margin: 0;
   }
 
   .itemValue {
     font-size: 1.5rem;
     color: var(--text-main);
+    margin: 0;
+    min-width: 0; // IMPORTANT: allows wrapping inside grid
+    word-break: break-word; // helps long emails
   }
 
   .itemCta {
     background-color: var(--cyan-soft);
-    width: 300px;
-    padding: 0.5rem;
-    font-size: 1.25rem;
+    width: auto;
+    max-width: 100%;
+    padding: 0.6rem 1rem;
+    font-size: 1.05rem;
     border: none;
     color: var(--text-secondary);
     border-radius: var(--mid-radius);
     cursor: pointer;
     transition: all 0.1s linear;
-    justify-self: center;
+    justify-self: end;
+    white-space: nowrap;
 
     &:hover {
       background-color: var(--cyan-accent);
@@ -107,4 +116,54 @@
   color: var(--text-main);
   text-align: center;
   margin: 1rem 0rem;
+}
+@media (max-width: 900px) {
+  .itemWrapper {
+    grid-template-columns: minmax(140px, 200px) 1fr;
+    grid-template-areas:
+      "title value"
+      "cta cta";
+
+    .itemTitle {
+      grid-area: title;
+      font-size: 1.6rem;
+    }
+
+    .itemValue {
+      grid-area: value;
+      font-size: 1.2rem;
+    }
+
+    .itemCta {
+      grid-area: cta;
+      justify-self: start;
+      width: fit-content;
+    }
+  }
+}
+
+/* Mobile: fully stacked */
+@media (max-width: 550px) {
+  .itemWrapper {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "title"
+      "value"
+      "cta";
+
+    .itemTitle {
+      font-size: 1.4rem;
+    }
+
+    .itemValue {
+      font-size: 1.1rem;
+    }
+
+    .itemCta {
+      width: 100%;
+      justify-self: stretch;
+      text-align: center;
+      white-space: normal; // allow wrapping if needed
+    }
+  }
 }

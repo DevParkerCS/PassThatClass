@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import { Dispatch, SetStateAction, useEffect, useMemo, useState } from "react";
 import styles from "./Authentication.module.scss";
 import { createClient } from "@supabase/supabase-js";
 import { Nav } from "../../components/Nav/Nav";
@@ -11,8 +11,27 @@ export const Authentication = () => {
   const [loggingIn, setLoggingIn] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const auth = useAuthContext();
   const nav = useNavigate();
+
+  useEffect(() => {
+    if (auth.authError) {
+      if (auth.authError?.code === "invalid_credentials")
+        setError("Invalid Credentials.  Please try again.");
+      else if (auth.authError?.code === "over_request_rate_limit") {
+        setError("Rate Limit Exceeded.  Try again later.");
+      } else if (auth.authError?.code === "email_not_confirmed") {
+        setError("");
+      } else if (auth.authError?.code === "over_email_send_rate_limit") {
+        setError("Too Many Emails Sent.  Try Again Later.");
+      } else {
+        setError("Error logging in.  Please Try Again Later");
+      }
+    } else {
+      setError("");
+    }
+  }, [auth.authError]);
 
   useEffect(() => {
     document.title = `${loggingIn ? "LogIn" : "SignUp"} - PassThatClass`;
@@ -24,6 +43,15 @@ export const Authentication = () => {
     }
   }, [auth.authMode, nav]);
 
+  useEffect(() => {
+    if (error || auth.authError) {
+      setTimeout(() => {
+        auth.setAuthError(null);
+        setError("");
+      }, 3000);
+    }
+  }, [error, auth.authError]);
+
   return (
     <div>
       <Nav />
@@ -32,9 +60,27 @@ export const Authentication = () => {
         <div
           className={`${styles.authWrapper} ${
             auth.authMode === "loading" && styles.loading
-          }`}
+          } ${error ? styles.error : ""}`}
         >
-          {loggingIn ? (
+          {error && (
+            <div className={styles.errorWrapper}>
+              <p>{error}</p>
+            </div>
+          )}
+
+          {auth.needsVerify ? (
+            <div>
+              <div className={styles.titleWrapper}>
+                <p className={styles.authTitle}>Verify Email</p>
+                <p className={styles.subtitle}>
+                  We sent a verification link to{" "}
+                  <span className={styles.emailTxt}>{email}</span>.
+                  <br />
+                  Open it to finish creating your account.
+                </p>
+              </div>
+            </div>
+          ) : loggingIn ? (
             <div className={styles.titleWrapper}>
               <p className={styles.authTitle}>Log In</p>
               <p className={styles.subtitle}>
@@ -60,6 +106,7 @@ export const Authentication = () => {
               password={password}
               setEmail={setEmail}
               setPassword={setPassword}
+              setError={setError}
             />
           )}
         </div>
@@ -116,11 +163,10 @@ const ConfirmEmail = ({ email }: ConfirmEmailProps) => {
 
   return (
     <div>
-      <p className={styles.confirmTxt}>
-        Please check your email for a verification link to complete your sign
-        in.
+      <p className={styles.confirmSub}>
+        Don’t see it yet? Check your spam/junk folder — it can take a minute to
+        arrive.
       </p>
-      <p className={styles.confirmSub}>Not seeing your email?</p>
       <button
         onClick={handleClick}
         className={`${styles.inputBtn} ${styles.confirmBtn} ${
@@ -141,6 +187,7 @@ type AuthFormProps = {
   password: string;
   setEmail: Dispatch<SetStateAction<string>>;
   setPassword: Dispatch<SetStateAction<string>>;
+  setError: Dispatch<SetStateAction<string>>;
 };
 
 export const AuthForm = ({
@@ -150,6 +197,7 @@ export const AuthForm = ({
   password,
   setEmail,
   setPassword,
+  setError,
 }: AuthFormProps) => {
   const [verifiedPassword, setVerifiedPassword] = useState("");
   const auth = useAuthContext();
@@ -161,16 +209,60 @@ export const AuthForm = ({
 
   const ctaAction = loggingIn ? "Sign Up" : "Log In";
 
+  // --- Password rules (for signup UI) ---
+  const MIN_LEN = 6;
+
+  const passwordChecks = useMemo(() => {
+    const hasMinLen = password.length >= MIN_LEN;
+    const hasLower = /[a-z]/.test(password);
+    const hasUpper = /[A-Z]/.test(password);
+    const hasDigit = /\d/.test(password);
+    const hasSymbol = /[^a-zA-Z0-9]/.test(password);
+
+    return {
+      hasMinLen,
+      hasLower,
+      hasUpper,
+      hasDigit,
+      hasSymbol,
+      ok: hasMinLen && hasLower && hasUpper && hasDigit && hasSymbol,
+    };
+  }, [password]);
+
+  const getPasswordError = () => {
+    if (password !== verifiedPassword) return "Passwords Do Not Match";
+    if (!passwordChecks.ok) return "Password does not meet requirements";
+    return null;
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     try {
-      if (loggingIn) await auth.handleLogin(email, password);
-      else await auth.handleSignup(email, password);
+      if (loggingIn) {
+        await auth.handleLogin(email, password);
+      } else {
+        const err = getPasswordError();
+        if (err) {
+          setError(err);
+          return;
+        }
+        await auth.handleSignup(email, password);
+      }
     } catch (e) {
       console.log(e);
     }
   };
+
+  // Small helper for requirement rows
+  const ReqRow = ({ ok, text }: { ok: boolean; text: string }) => (
+    <div
+      className={`${styles.pwReqRow} ${ok ? styles.pwReqOk : styles.pwReqBad}`}
+    >
+      <span className={styles.pwReqDot} />
+      <p className={styles.pwReqText}>{text}</p>
+    </div>
+  );
 
   return (
     <form onSubmit={handleSubmit} className={styles.inputForm}>
@@ -192,6 +284,7 @@ export const AuthForm = ({
               Forgot Password?
             </p>
           )}
+
           <Input
             setValue={setPassword}
             placeholder="Enter Password"
@@ -199,6 +292,26 @@ export const AuthForm = ({
             type="password"
             value={password}
           />
+
+          {/* Password requirements only on signup */}
+          {!loggingIn && (
+            <div className={styles.pwReqWrapper}>
+              <ReqRow
+                ok={passwordChecks.hasMinLen}
+                text={`At least ${MIN_LEN} characters`}
+              />
+              <ReqRow
+                ok={passwordChecks.hasLower}
+                text="At least 1 lowercase letter"
+              />
+              <ReqRow
+                ok={passwordChecks.hasUpper}
+                text="At least 1 uppercase letter"
+              />
+              <ReqRow ok={passwordChecks.hasDigit} text="At least 1 number" />
+              <ReqRow ok={passwordChecks.hasSymbol} text="At least 1 symbol" />
+            </div>
+          )}
         </div>
 
         {!loggingIn && (

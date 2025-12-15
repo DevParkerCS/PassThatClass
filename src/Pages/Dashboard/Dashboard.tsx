@@ -135,7 +135,11 @@ export const Dashboard = () => {
 
           <div className={styles.classesWrapper}>
             <div className={styles.classesSizeWrapper}>
-              <ClassCard icon={faPlus} onClick={() => setIsModalOpen(true)} />
+              <ClassCard
+                editable={false}
+                icon={faPlus}
+                onClick={() => setIsModalOpen(true)}
+              />
             </div>
           </div>
         </div>

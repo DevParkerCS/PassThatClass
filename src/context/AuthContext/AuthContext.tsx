@@ -53,35 +53,47 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     return "authed";
   }, [loading, session, allowPasswordChange]);
 
-  function base64UrlDecode(input: string) {
-    const pad = "=".repeat((4 - (input.length % 4)) % 4);
-    const base64 = (input + pad).replace(/-/g, "+").replace(/_/g, "/");
-    return decodeURIComponent(
-      Array.prototype.map
-        .call(
-          atob(base64),
-          (c: string) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)
-        )
-        .join("")
-    );
-  }
+  const RECOVERY_KEY = "ptc_recovery_at";
+  const RECOVERY_TTL_MS = 60 * 60 * 1000; // 1 hour
 
-  function isRecoveryFromToken(accessToken?: string | null) {
-    if (!accessToken) return false;
-    const parts = accessToken.split(".");
-    if (parts.length < 2) return false;
+  const getAuthLinkType = (): string | null => {
+    // Supabase often uses URL hash for these params
+    const s = `${window.location.search || ""}&${window.location.hash || ""}`;
+    const match = s.match(/(?:^|[?#&])type=([^&]+)/);
+    return match ? decodeURIComponent(match[1]) : null; // e.g. "recovery", "signup", "magiclink"
+  };
 
-    const payload = JSON.parse(base64UrlDecode(parts[1]));
-    const amr = payload.amr as
-      | Array<{ method: string; timestamp: number }>
-      | undefined;
+  const setRecoveryFlag = () => {
+    localStorage.setItem(RECOVERY_KEY, String(Date.now()));
+  };
 
-    console.log(amr);
+  const clearRecoveryFlag = () => {
+    localStorage.removeItem(RECOVERY_KEY);
+  };
 
-    return Array.isArray(amr) && amr.some((x) => x?.method === "otp");
-  }
+  const hasValidRecoveryFlag = () => {
+    const raw = localStorage.getItem(RECOVERY_KEY);
+    if (!raw) return false;
+    const t = Number(raw);
+    if (!Number.isFinite(t)) return false;
+
+    const ok = Date.now() - t <= RECOVERY_TTL_MS;
+    if (!ok) localStorage.removeItem(RECOVERY_KEY);
+    return ok;
+  };
+
+  const clearUrlHash = () => {
+    if (window.location.hash) {
+      window.history.replaceState(
+        null,
+        document.title,
+        window.location.pathname + window.location.search
+      );
+    }
+  };
 
   const resetAuthState = () => {
+    clearRecoveryFlag();
     setSession(null);
     setLoading(false);
     setNeedsVerify(false);
@@ -90,17 +102,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     loadedProfile.current = false;
     setBannerOpen(false);
     setAllowPasswordChange(false);
-  };
-
-  const clearUrlHash = () => {
-    // remove access_token/type=recovery from the URL so refresh doesn't keep re-triggering
-    if (window.location.hash) {
-      window.history.replaceState(
-        null,
-        document.title,
-        window.location.pathname + window.location.search
-      );
-    }
   };
 
   useEffect(() => {
@@ -173,17 +174,21 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   };
 
   const resendVerification = async (email: string) => {
-    const { error } = await supabase.auth.resend({
-      type: "signup",
-      email,
-      options: {
-        emailRedirectTo: `${window.location.origin}/email-confirmed`,
-      },
-    });
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email,
+        options: {
+          emailRedirectTo: `${window.location.origin}/email-confirmed`,
+        },
+      });
 
-    if (error) {
-      console.error("Error resending verification", error);
-      throw new Error(error.message || "Error resending verification email");
+      if (error) {
+        setAuthError(error);
+        return;
+      }
+    } catch (e) {
+      setAuthError({ message: "Something went wrong. Try again." } as any);
     }
   };
 
@@ -202,7 +207,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     if (!error) setNeedsVerify(true);
     setAuthError(error);
 
-    if (error) throw new Error("Error Occurred While Signing Up");
+    if (error) {
+      setAuthError(error);
+    }
 
     setLoading(false);
   };
@@ -217,14 +224,25 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     });
 
     setAuthError(error);
-    setSession(data.session);
     setAllowPasswordChange(false);
+
+    if (!error) {
+      clearRecoveryFlag();
+      setAllowPasswordChange(false);
+      setSession(data.session);
+    }
+
     setLoading(false);
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    resetAuthState();
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      setAuthError(error);
+    } else {
+      resetAuthState();
+    }
   };
 
   const sendReset = async (email: string) => {
@@ -232,7 +250,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       redirectTo: `${window.location.origin}/reset-password`,
     });
 
-    if (error) console.error(error);
+    if (error) setAuthError(error);
   };
 
   const resetPassword = async (newPassword: string) => {
@@ -241,56 +259,66 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     const { error } = await supabase.auth.updateUser({ password: newPassword });
 
     if (error) {
+      setAuthError(error);
       setLoading(false);
-      console.error(error.message || "Failed to update password");
       return;
     }
 
+    clearRecoveryFlag();
     await supabase.auth.signOut();
 
     resetAuthState();
     navigate("/login", { replace: true });
-
     setLoading(false);
   };
 
   useEffect(() => {
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, newSession) => {
+    } = supabase.auth.onAuthStateChange((event, newSession) => {
       setLoading(true);
-      console.log("Auth event:", event);
-
-      const recovery = isRecoveryFromToken(newSession?.access_token);
-      console.log(recovery);
-
-      if (recovery) {
-        setSession(newSession);
-        setAllowPasswordChange(true);
-
-        loadedProfile.current = true;
-        setProfile(null);
-
-        clearUrlHash();
-
-        setLoading(false);
-        return;
-      }
 
       if (event === "SIGNED_OUT") {
         resetAuthState();
+        return;
+      }
+
+      const urlType = getAuthLinkType();
+
+      // Only treat "recovery" as recovery.
+      const recoveryNow =
+        event === "PASSWORD_RECOVERY" || urlType === "recovery";
+
+      // After refresh, Supabase may only emit INITIAL_SESSION
+      const recoveryLater =
+        event === "INITIAL_SESSION" && !!newSession && hasValidRecoveryFlag();
+
+      const isRecovery = (!!newSession && recoveryNow) || recoveryLater;
+
+      setSession(newSession);
+
+      if (isRecovery) {
+        // persist flag only when we *know* it's recovery from URL/event
+        if (recoveryNow) setRecoveryFlag();
+
+        setAllowPasswordChange(true);
+        loadedProfile.current = true;
+        setProfile(null);
+        clearUrlHash();
         setLoading(false);
         return;
       }
 
+      // Not recovery:
       setAllowPasswordChange(false);
-      setSession(newSession);
+
+      // If we’re here via signup confirmation or normal session, remove hash
+      clearUrlHash();
+
       setLoading(false);
     });
 
-    return () => {
-      subscription.unsubscribe();
-    };
+    return () => subscription.unsubscribe();
   }, [navigate]);
 
   const authMemo: AuthState = useShallowMemo({
@@ -310,6 +338,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     resetPassword,
     allowPasswordChange,
     resetAuthState,
+    authError,
+    setAuthError,
   });
 
   return (

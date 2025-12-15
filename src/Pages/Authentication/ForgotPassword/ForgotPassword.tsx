@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Nav } from "../../../components/Nav/Nav";
 import { Input } from "../Authentication";
 import styles from "../Authentication.module.scss";

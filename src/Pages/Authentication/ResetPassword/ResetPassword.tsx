@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Nav } from "../../../components/Nav/Nav";
 import { Input } from "../Authentication";
 import styles from "../Authentication.module.scss";
@@ -9,8 +9,30 @@ export const ResetPassword = () => {
   const [password, setPassword] = useState("");
   const [verifyPassword, setVerifyPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const auth = useAuthContext();
   const nav = useNavigate();
+
+  useEffect(() => {
+    if (auth.authError) {
+      if (auth.authError?.code === "same_password")
+        setError("Password must be different than previous.");
+      else {
+        setError("Error changin password.  Please try again.");
+      }
+    } else {
+      setError("");
+    }
+  }, [auth.authError]);
+
+  useEffect(() => {
+    if (error || auth.authError) {
+      setTimeout(() => {
+        auth.setAuthError(null);
+        setError("");
+      }, 3000);
+    }
+  }, [error]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -28,11 +50,22 @@ export const ResetPassword = () => {
     setLoading(false);
   };
 
+  useEffect(() => {
+    if (auth.authMode !== "recovery" && auth.authMode !== "loading") {
+      nav("/login");
+    }
+  }, [auth.allowPasswordChange]);
+
   return (
     <div>
       <Nav />
 
       <div className={styles.authWrapper}>
+        {error && (
+          <div className={styles.errorWrapper}>
+            <p>{error}</p>
+          </div>
+        )}
         <div className={styles.titleWrapper}>
           <p className={styles.authTitle}>Reset Password</p>
         </div>

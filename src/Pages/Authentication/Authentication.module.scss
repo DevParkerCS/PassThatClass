@@ -1,7 +1,7 @@
 @import "../../styles/variables.module.scss";
 
 .authWrapper {
-  width: min(500px, var(--app-width));
+  width: min(600px, var(--app-width));
   // background: linear-gradient(180deg, #181f29 0%, #111822 100%);
   background-color: var(--sec-layer);
   margin: 0 auto;
@@ -9,10 +9,30 @@
   padding: 1rem;
   border-radius: var(--mid-radius);
   box-shadow: $dark-shadow;
+  position: relative;
+  border: 1px solid transparent;
+  overflow: hidden;
+
+  &.error {
+    border-color: var(--error-red);
+  }
 
   &.loading {
     pointer-events: none;
   }
+}
+
+.errorWrapper {
+  background-color: var(--error-red);
+  color: var(--text-main);
+  font-size: 1.25rem;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(fit-content, 80%);
+  padding: 0.5rem;
+  border-bottom-left-radius: var(--mid-radius);
+  font-weight: bold;
 }
 
 .titleWrapper {
@@ -119,6 +139,18 @@
   }
 }
 
+.confirmTxt {
+  font-size: 1.25rem;
+  color: var(--text-main);
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.confirmSub {
+  color: var(--text-secondary);
+  text-align: center;
+}
+
 .forgotCta {
   color: var(--text-muted);
   margin-bottom: 0.25rem;
@@ -140,5 +172,47 @@
   .agreeCta {
     cursor: pointer;
     color: var(--text-secondary);
+  }
+}
+
+.pwReqWrapper {
+  margin-top: 10px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.pwReqRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.pwReqDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #777;
+  flex: 0 0 auto;
+}
+
+.pwReqText {
+  margin: 0;
+  opacity: 0.9;
+}
+
+.pwReqOk {
+  color: #32d583; // green
+  .pwReqDot {
+    background: #32d583;
+  }
+}
+
+.pwReqBad {
+  color: #b0b0b0;
+  .pwReqDot {
+    background: #666;
   }
 }

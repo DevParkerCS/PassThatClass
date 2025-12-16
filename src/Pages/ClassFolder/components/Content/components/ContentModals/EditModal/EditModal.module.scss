@@ -67,7 +67,7 @@
 
   @include respond($bp-sm) {
     flex-direction: column;
-    margin-top: 0.75rem;
+    margin-top: 0.25rem;
   }
 
   .editBtn {
@@ -86,6 +86,7 @@
       width: 100%;
       font-size: 1.05rem;
       border-radius: 14px;
+      padding: 0.5rem;
 
       &:hover {
         /* avoid hover “stuck” on mobile */

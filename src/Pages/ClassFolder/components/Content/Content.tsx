@@ -29,30 +29,39 @@ export const Content = ({ classId }: ContentProps) => {
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
 
   const quizId = searchParams.get("quizId");
+  const classContent = content.contentById[classId];
 
   useEffect(() => {
-    if (quizId && content.contentById[classId]) {
+    if (!quizId) return;
+    if (!classContent) return;
+
+    const found = classContent.find((d) => d.id === quizId) ?? null;
+
+    if (found) {
+      setSelectedInfo(found);
       setActiveModal("content");
-      setSelectedInfo(
-        content.contentById[classId].find((d) => d.id === quizId) ?? null
-      );
+    } else {
+      // quizId points to something that no longer exists -> clear it
+      setSelectedInfo(null);
+      setActiveModal(null);
+
+      const sp = new URLSearchParams(searchParams);
+      sp.delete("quizId");
+      setSearchParams(sp, { replace: true });
     }
-  }, [quizId, content.contentById]);
+  }, [quizId, classId, classContent]);
 
   useEffect(() => {
-    if (activeModal !== null) {
-      if (selectedInfo?.type === "quiz")
-        content.callQuizContent(selectedInfo.id);
-
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
+    if (activeModal !== null && selectedInfo?.type === "quiz") {
+      content.callQuizContent(selectedInfo.id);
     }
+
+    document.body.style.overflow = activeModal !== null ? "hidden" : "";
 
     return () => {
       document.body.style.overflow = "";
     };
-  }, [activeModal]);
+  }, [activeModal, selectedInfo?.id, selectedInfo?.type]);
 
   useEffect(() => {
     const items = content.contentById[classId] ?? [];

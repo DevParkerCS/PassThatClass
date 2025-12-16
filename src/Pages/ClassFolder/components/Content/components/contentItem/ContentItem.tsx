@@ -18,20 +18,33 @@ type ContentItemProps = {
 };
 
 export function formatEstimatedWait(seconds: number): string {
-  if (seconds < 30) {
-    return "Estimated wait: under 30 seconds";
+  if (seconds < 8) {
+    return "Estimated wait: a few seconds";
+  }
+
+  if (seconds < 15) {
+    return "Estimated wait: about 10 seconds";
+  }
+
+  if (seconds < 25) {
+    return "Estimated wait: about 20 seconds";
+  }
+
+  if (seconds < 45) {
+    return "Estimated wait: about 30–40 seconds";
   }
 
   if (seconds < 70) {
     return "Estimated wait: about 1 minute";
   }
 
-  if (seconds < 120) {
-    return "Estimated wait: 1–2 minutes";
-  }
-
-  return "Estimated wait: a few minutes";
+  return "Estimated wait: over 1 minute";
 }
+
+export const estimateQuizSeconds = (numQuestions: number) => {
+  const n = Math.max(1, numQuestions);
+  return 5.9 + 0.49 * n - 0.75 * Math.log(1 + n);
+};
 
 export const ContentItem = ({
   classId,
@@ -65,7 +78,7 @@ export const ContentItem = ({
     content.status === "ready"
       ? formatRelativeTime(content.last_used_at)
       : content.status === "generating"
-      ? formatEstimatedWait(35 + 1.5 * content.num_items)
+      ? formatEstimatedWait(estimateQuizSeconds(content.num_items))
       : "Click to Retry";
 
   const className = [

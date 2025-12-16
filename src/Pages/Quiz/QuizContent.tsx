@@ -28,7 +28,13 @@ export const QuizContent = () => {
   useEffect(() => {
     if (auth.authMode === "authed" && !quizzesFetched.current && quizId) {
       quizzesFetched.current = true;
-      contentCtx.callQuizContent(quizId);
+      (async () => {
+        try {
+          await contentCtx.callQuizContent(quizId);
+        } catch (e) {
+          nav(`/dashboard`);
+        }
+      })();
     }
   }, [auth.authMode, quizId, contentCtx]);
 

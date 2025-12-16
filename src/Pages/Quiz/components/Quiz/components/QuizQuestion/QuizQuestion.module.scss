@@ -62,7 +62,9 @@
   @include respond($bp-sm) {
     padding: 0.9rem 0.5rem;
     gap: 0.75rem;
-    max-height: 40vh;
+    max-height: 40svh;
+    max-height: 40dvh;
+
     overflow: auto;
   }
 }

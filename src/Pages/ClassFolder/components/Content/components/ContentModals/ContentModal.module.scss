@@ -30,7 +30,8 @@
   overflow: hidden;
   border: 1px solid var(--light-border);
 
-  max-height: min(70vh, 900px);
+  max-height: min(70svh, 900px);
+  max-height: min(70dvh, 900px);
   display: flex;
   flex-direction: column;
 
@@ -113,7 +114,7 @@
 .infoWrapper {
   display: flex;
   gap: 1rem;
-  flex-wrap: wrap; /* ✅ prevents overflow when narrow */
+  flex-wrap: wrap;
 
   @include respond($bp-md) {
     gap: 0.6rem;
@@ -155,12 +156,31 @@
   display: flex;
   gap: 1rem;
 
+  @include respond($bp-sm) {
+    gap: 2rem;
+  }
+}
+
+.editCta {
+  font-size: 1.5rem;
+  color: var(--cyan-soft);
+  transition: all 0.1s linear;
+  cursor: pointer;
+
   @include respond($bp-md) {
-    gap: 0.75rem;
+    font-size: 1.25rem;
   }
 
-  @include respond($bp-sm) {
-    gap: 0.85rem;
+  &:hover {
+    color: var(--cyan-accent);
+  }
+
+  &.delCta {
+    color: var(--error-red-dark);
+
+    &:hover {
+      color: var(--error-red);
+    }
   }
 }
 
@@ -188,7 +208,7 @@
   flex: 4;
   background-color: var(--sec-layer);
   box-shadow: $sm-dark-shadow;
-  min-width: 0; /* ✅ important for flex children */
+  min-width: 0;
 }
 
 .modalList {
@@ -208,7 +228,7 @@
 
   @include respond($bp-sm) {
     padding: 0.75rem;
-    max-height: 260px; /* ✅ less “tiny” than 180px */
+    max-height: 180px; /* ✅ less “tiny” than 180px */
   }
 }
 
@@ -392,33 +412,6 @@
 
     &:hover {
       background-color: var(--cyan-accent);
-    }
-  }
-}
-
-.editCta {
-  font-size: 1.5rem;
-  color: var(--cyan-soft);
-  transition: all 0.1s linear;
-  cursor: pointer;
-
-  @include respond($bp-md) {
-    font-size: 1.25rem;
-  }
-
-  @include respond($bp-sm) {
-    font-size: 1.05rem;
-  }
-
-  &:hover {
-    color: var(--cyan-accent);
-  }
-
-  &.delCta {
-    color: var(--error-red-dark);
-
-    &:hover {
-      color: var(--error-red);
     }
   }
 }

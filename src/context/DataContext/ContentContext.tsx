@@ -165,7 +165,7 @@ export const ContentProvider = ({ children }: DataProviderProps) => {
           } finally {
             poll();
           }
-        }, 10000);
+        }, 2000);
       } else {
         pollingRef.current[classId] = false;
       }
@@ -202,7 +202,11 @@ export const ContentProvider = ({ children }: DataProviderProps) => {
       setQuizMetaById,
     };
 
-    await fetchQuizContent(params);
+    try {
+      await fetchQuizContent(params);
+    } catch (e) {
+      throw e;
+    }
   };
 
   const callDeleteQuiz = async (quizId: string, classId: string) => {

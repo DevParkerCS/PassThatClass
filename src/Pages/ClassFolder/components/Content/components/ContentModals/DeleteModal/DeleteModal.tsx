@@ -99,16 +99,16 @@ export const VerifyDelete = ({
               <p className={`${styles.exitTxt} ${styles.exitName}`}>{title}?</p>
               <div className={styles.exitBtns}>
                 <button
-                  className={`${styles.exitCta} ${styles.cancel}`}
-                  onClick={closeCb}
-                >
-                  Cancel
-                </button>
-                <button
                   className={`${styles.exitCta} ${styles.delete}`}
                   onClick={deleteCb}
                 >
                   Delete
+                </button>
+                <button
+                  className={`${styles.exitCta} ${styles.cancel}`}
+                  onClick={closeCb}
+                >
+                  Cancel
                 </button>
               </div>
             </div>

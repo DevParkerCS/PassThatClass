@@ -2,7 +2,7 @@ import { Dispatch, SetStateAction, useEffect, useMemo, useState } from "react";
 import styles from "./Authentication.module.scss";
 import { Nav } from "../../components/Nav/Nav";
 import { useAuthContext } from "../../context/AuthContext/AuthContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 
@@ -11,6 +11,8 @@ export const Authentication = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const upgrade = searchParams.get("upgrade");
   const auth = useAuthContext();
   const nav = useNavigate();
 
@@ -38,7 +40,7 @@ export const Authentication = () => {
 
   useEffect(() => {
     if (auth.authMode === "authed" && auth.profile) {
-      nav("/dashboard");
+      upgrade ? nav("/account") : nav("/dashboard");
     }
   }, [auth.authMode, auth.profile, nav]);
 
@@ -53,8 +55,6 @@ export const Authentication = () => {
 
   return (
     <div>
-      <Nav />
-
       {true ? (
         <div
           className={`${styles.authWrapper} ${

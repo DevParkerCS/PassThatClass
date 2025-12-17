@@ -177,16 +177,12 @@ export const ContentProvider = ({ children }: DataProviderProps) => {
 
   const loadContent = async (classId: string) => {
     try {
+      await fetchContent(classId, setContentById, auth.session?.access_token);
       setContentLoadStatus((prev) => ({
         ...prev,
         [classId]: true,
       }));
-      await fetchContent(classId, setContentById, auth.session?.access_token);
     } catch (e) {
-      setContentLoadStatus((prev) => {
-        const { [classId]: _removed, ...rest } = prev;
-        return rest;
-      });
       throw e;
     }
   };
@@ -264,6 +260,7 @@ export const ContentProvider = ({ children }: DataProviderProps) => {
     quizId: string
   ) => {
     try {
+      console.log(numCorrect);
       const params = { numCorrect, seconds, incorrectIndexes, guessedIndexes };
       const res = await axios.post(
         `${process.env.REACT_APP_BACKEND_API}/quiz/${quizId}/attempt`,

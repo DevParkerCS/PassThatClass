@@ -21,6 +21,8 @@ export type AuthState = {
   sendReset: (email: string) => Promise<void>;
   authError: AuthError | null;
   setAuthError: Dispatch<SetStateAction<AuthError | null>>;
+  createStripeCheckout: () => Promise<void>;
+  createStripePortal: () => Promise<void>;
 };
 
 export type SubscriptionStatus = "none" | "active" | "past_due" | "canceled";
@@ -48,3 +50,8 @@ export interface ProfileResponse {
 
   plan: Plan;
 }
+
+export type BillingErrorCode =
+  | "NOT_SIGNED_IN"
+  | "EXISTING_PRO_PLAN"
+  | "ERROR_CREATING_SESSION";

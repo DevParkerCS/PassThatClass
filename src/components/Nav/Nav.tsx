@@ -4,23 +4,24 @@ import { useAuthContext } from "../../context/AuthContext/AuthContext";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBars, faX } from "@fortawesome/free-solid-svg-icons";
 import { useEffect, useMemo, useState } from "react";
+import logo from "../../assets/logo.png";
 
 export const Nav = () => {
   const auth = useAuthContext();
   const nav = useNavigate();
-
+  const isAuthed = !!auth.session;
   const [menuOpen, setMenuOpen] = useState(false);
 
   const links = useMemo(() => {
     const items: Array<{ label: string; to: string; show?: boolean }> = [
       { label: "Home", to: "/" },
-      auth.authMode === "authed"
+      isAuthed
         ? { label: "Dashboard", to: "/dashboard" }
         : { label: "Login / Signup", to: "/login" },
-      { label: "Account", to: "/account", show: auth.authMode === "authed" },
+      { label: "Account", to: "/account", show: isAuthed },
     ];
     return items.filter((x) => x.show !== false);
-  }, [auth.authMode]);
+  }, [isAuthed]);
 
   const handleNav = (to: string) => {
     setMenuOpen(false);
@@ -48,9 +49,10 @@ export const Nav = () => {
   return (
     <div className={styles.topContent}>
       <nav className={styles.navWrapper}>
-        <h1 className={styles.navTitle} onClick={() => handleNav("/")}>
-          PassThatClass
-        </h1>
+        <div className={styles.titleWrapper} onClick={() => handleNav("/")}>
+          <img className={styles.navImg} src={logo} />
+          <h1 className={styles.navTitle}>PassThatClass</h1>
+        </div>
 
         {/* Desktop links */}
         <div className={styles.navItems}>

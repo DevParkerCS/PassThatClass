@@ -3,9 +3,39 @@ import shared from "../../shared/styles.module.scss";
 import styles from "./Pricing.module.scss";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useNavigate } from "react-router-dom";
+import { useAuthContext } from "../../../../context/AuthContext/AuthContext";
+import { BillingError } from "../../../../classes/ErrorClasses";
+import { useState } from "react";
 
 export const Pricing = () => {
   const nav = useNavigate();
+  const authCtx = useAuthContext();
+  const [loadingStripe, setLoadingStripe] = useState(false);
+
+  const handleClick = async () => {
+    if (loadingStripe) return;
+
+    if (!authCtx.profile) {
+      nav("/login?upgrade=true");
+    } else if (authCtx.profile?.plan_id === "pro") {
+      nav("/account");
+    } else if (authCtx.profile?.plan_id === "free") {
+      try {
+        setLoadingStripe(true);
+        await authCtx.createStripeCheckout();
+      } catch (e) {
+        if (e instanceof BillingError) {
+          if (e.code === "EXISTING_PRO_PLAN") {
+            nav("/account");
+          } else if (e.code === "NOT_SIGNED_IN") {
+            nav("/login?upgrade=true");
+          } else {
+            console.error(e.code);
+          }
+        }
+      }
+    }
+  };
 
   return (
     <div className={shared.section} id="pricing">
@@ -71,10 +101,15 @@ export const Pricing = () => {
               offer.
             </p>
             <p className={styles.price}>
-              $5.99<span className={styles.priceMonth}> / month</span>
+              $6.99<span className={styles.priceMonth}> / month</span>
             </p>
 
-            <button className={styles.cta}>Upgrade Now</button>
+            <button
+              className={`${styles.cta} ${loadingStripe && styles.loading}`}
+              onClick={() => handleClick()}
+            >
+              Upgrade Now
+            </button>
 
             <div className={styles.cardList}>
               <div className={styles.priceItem}>

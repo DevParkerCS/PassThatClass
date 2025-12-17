@@ -4,7 +4,6 @@ import { Nav } from "../../components/Nav/Nav";
 export const TermsOfService = () => {
   return (
     <div>
-      <Nav />
       <div
         style={{
           padding: "2rem",

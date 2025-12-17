@@ -20,16 +20,31 @@
   }
 }
 
+.titleWrapper {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+
+  &:hover .navTitle {
+    color: var(--cyan-accent);
+  }
+}
+
+.navImg {
+  cursor: pointer;
+  height: 40px;
+
+  @include respond($bp-md) {
+    height: 35px;
+  }
+}
+
 .navTitle {
   color: var(--text-main);
   cursor: pointer;
   transition: all 0.1s linear;
   font-size: 1.75rem;
   line-height: 1;
-
-  &:hover {
-    color: var(--cyan-accent);
-  }
 
   @include respond($bp-md) {
     font-size: 1.6rem;

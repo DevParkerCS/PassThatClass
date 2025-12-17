@@ -25,7 +25,7 @@ export const useClassesContext = (): ClassesState => {
 export const ClassesProvider = ({ children }: DataProviderProps) => {
   const [classes, setClasses] = useState<ClassMeta[]>([]);
   const [classesById, setClassesById] = useState<ClassesById>({});
-  const [classesLoading, setClassesLoading] = useState(false);
+  const [classesLoading, setClassesLoading] = useState(true);
   const [classesError, setClassesError] = useState("");
   const classesFetched = useRef(false);
   const auth = useAuthContext();

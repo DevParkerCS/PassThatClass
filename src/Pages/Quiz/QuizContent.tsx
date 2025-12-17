@@ -68,8 +68,6 @@ export const QuizContent = () => {
 
   return (
     <div>
-      <Nav />
-
       <div className={styles.contentWrapper}>
         <div className={styles.breadcrumbWrapper}>
           <Breadcrumb />

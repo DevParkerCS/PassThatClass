@@ -31,9 +31,21 @@ export const Account = () => {
     }
   };
 
+  const handleManage = async () => {
+    console.log(authCtx.profile?.plan_id);
+    if (authCtx.profile?.plan_id === "pro") {
+      try {
+        await authCtx.createStripePortal();
+      } catch (e) {}
+    } else if (authCtx.profile?.plan_id === "free") {
+      try {
+        await authCtx.createStripeCheckout();
+      } catch (e) {}
+    }
+  };
+
   return (
     <div>
-      <Nav />
       {loading || !authCtx.profile ? (
         <Spinner size="l" txt={loadingTxt} />
       ) : (
@@ -44,7 +56,7 @@ export const Account = () => {
               <div className={styles.itemWrapper}>
                 <p className={styles.itemTitle}>Subscription:</p>
                 <p className={styles.itemValue}>{authCtx.profile.plan.name}</p>
-                <button className={styles.itemCta}>
+                <button className={styles.itemCta} onClick={handleManage}>
                   {authCtx.profile.plan.id === "free"
                     ? "Upgrade Plan"
                     : "Manage Subscription"}

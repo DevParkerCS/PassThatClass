@@ -19,8 +19,6 @@ export const ForgotPassword = () => {
 
   return (
     <div>
-      <Nav />
-
       <div className={styles.authWrapper}>
         <div className={styles.titleWrapper}>
           <p className={styles.authTitle}>Forgot Password?</p>

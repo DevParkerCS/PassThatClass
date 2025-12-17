@@ -61,7 +61,6 @@ export const ClassFolder = () => {
 
   return (
     <div>
-      <Nav />
       <div className={styles.folderWrapper}>
         <Breadcrumb />
 

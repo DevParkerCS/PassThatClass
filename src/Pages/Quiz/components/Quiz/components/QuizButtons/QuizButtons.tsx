@@ -49,6 +49,7 @@ export const QuizButtons = ({
         const seconds = Math.round(elapsed / 1000);
         startTime.current = -1;
         setTimeSeconds(seconds);
+        console.log(numCorrect);
         contentCtx.addAttempt(
           numCorrect,
           seconds,

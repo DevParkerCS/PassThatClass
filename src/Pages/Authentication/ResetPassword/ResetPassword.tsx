@@ -58,8 +58,6 @@ export const ResetPassword = () => {
 
   return (
     <div>
-      <Nav />
-
       <div className={styles.authWrapper}>
         {error && (
           <div className={styles.errorWrapper}>

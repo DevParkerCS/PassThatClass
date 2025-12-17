@@ -166,6 +166,7 @@
 
 .delete {
   border-color: var(--error-red-dark);
+  width: min(300px, 100%);
 
   &:hover {
     border-color: var(--error-red);

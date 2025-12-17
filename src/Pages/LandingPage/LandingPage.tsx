@@ -23,7 +23,6 @@ export const LandingPage = () => {
 
   return (
     <div>
-      <Nav />
       <div className={styles.contentWrapper}>
         <Hero />
         <div className={styles.sectionsWrapper}>

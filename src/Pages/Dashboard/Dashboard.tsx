@@ -84,12 +84,18 @@ export const Dashboard = () => {
     }
   };
 
-  const showEmpty = !classesLoading && !classesError && classes.length === 0;
-  const showError = !classesLoading && !!classesError;
-  const showList = !classesLoading && !classesError && classes.length > 0;
+  const authLoading = auth.authMode === "loading";
+  const authReady = !authLoading && auth.authMode === "authed";
+
+  const showLoading = authLoading || (authReady && classesLoading);
+  const showError = authReady && !classesLoading && !!classesError;
+  const showEmpty =
+    authReady && !classesLoading && !classesError && classes.length === 0;
+  const showList =
+    authReady && !classesLoading && !classesError && classes.length > 0;
   const cantAdd =
-    auth.profile?.plan.class_limit &&
-    classes.length >= auth.profile?.plan.class_limit;
+    !!auth.profile?.plan.class_limit &&
+    classes.length >= auth.profile.plan.class_limit;
 
   useEffect(() => {
     if (isModalOpen) {
@@ -101,8 +107,6 @@ export const Dashboard = () => {
 
   return (
     <div className={styles.pageWrapper}>
-      <Nav />
-
       {isModalOpen && (
         <ClassAddModal cb={handleAddClass} setModalOpen={setIsModalOpen} />
       )}
@@ -116,7 +120,7 @@ export const Dashboard = () => {
       </div>
 
       {/* LOADING STATE */}
-      {classesLoading && (
+      {showLoading && (
         <div className={styles.emptyWrapper}>
           <Spinner txt="Loading Classes..." size="l" />
         </div>

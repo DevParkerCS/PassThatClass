@@ -14,7 +14,6 @@ export const EmailVerified = () => {
 
   return (
     <div>
-      <Nav />
       <div className={styles.contentWrapper}>
         <p className={styles.title}>Email Verified 🎉</p>
         <p className={styles.txt}>

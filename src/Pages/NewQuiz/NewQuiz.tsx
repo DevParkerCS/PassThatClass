@@ -90,7 +90,6 @@ export const NewQuiz = () => {
 
   return (
     <div>
-      <Nav />
       <div className={styles.contentWrapper}>
         <div>
           <Breadcrumb />

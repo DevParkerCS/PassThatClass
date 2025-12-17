@@ -15,6 +15,7 @@ import { ClassesProvider } from "./context/DataContext/ClassesContext";
 import { ContentProvider } from "./context/DataContext/ContentContext";
 import { AuthProvider } from "./context/AuthContext/AuthContext";
 import { routes } from "./components/Routes";
+import { AppLayout } from "./layout";
 
 const root = ReactDOM.createRoot(
   document.getElementById("root") as HTMLElement
@@ -46,9 +47,11 @@ root.render(
       <ClassesProvider>
         <ContentProvider>
           <Routes>
-            {routes.map(({ element: PageElement, ...r }) => (
-              <Route path={r.path} element={<PageElement />} />
-            ))}
+            <Route element={<AppLayout />}>
+              {routes.map(({ element: PageElement, ...r }) => (
+                <Route path={r.path} element={<PageElement />} />
+              ))}
+            </Route>
           </Routes>
         </ContentProvider>
       </ClassesProvider>

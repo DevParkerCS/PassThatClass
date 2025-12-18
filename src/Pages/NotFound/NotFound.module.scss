@@ -1,0 +1,195 @@
+@use "../../styles/mixins.scss" as *;
+@import "../../styles/variables.module.scss";
+
+.page {
+  width: 100%;
+  min-height: calc(100vh - 72px); // keeps it centered under a sticky nav
+  display: grid;
+  place-items: center;
+  padding: 2.5rem 0 2rem;
+
+  @include respond($bp-sm) {
+    padding: 1.5rem 0 1.25rem;
+    min-height: calc(100vh - 64px);
+  }
+}
+
+.card {
+  width: min(720px, 92vw);
+  border-radius: var(--mid-radius);
+  border: 1px solid var(--light-border);
+  background: var(--first-layer);
+  box-shadow: $dark-shadow;
+  padding: 1.5rem 1.5rem 1.25rem;
+  position: relative;
+  overflow: hidden;
+
+  // subtle accent wash
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    pointer-events: none;
+    background: radial-gradient(
+      800px 400px at 20% -10%,
+      var(--cyan-trans),
+      transparent 60%
+    );
+    opacity: 0.9;
+  }
+
+  @include respond($bp-sm) {
+    width: min(720px, 94vw);
+    padding: 1.15rem 1.05rem 1rem;
+  }
+}
+
+.topRow {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--highlight-border);
+  background: var(--sec-layer);
+
+  color: var(--text-main);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.iconWrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--light-border);
+  background: var(--sec-layer);
+  display: grid;
+  place-items: center;
+  box-shadow: $sm-dark-shadow;
+}
+
+.icon {
+  width: 22px;
+  height: 22px;
+  color: var(--cyan-accent);
+}
+
+.title {
+  position: relative;
+  z-index: 1;
+  margin: 0.9rem 0 0.35rem;
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--text-main);
+
+  @include respond($bp-sm) {
+    font-size: 1.7rem;
+  }
+}
+
+.subtitle {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  opacity: 0.92;
+  max-width: 62ch;
+}
+
+.actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-top: 1.15rem;
+}
+
+.primaryBtn,
+.secondaryBtn,
+.ghostBtn {
+  border-radius: 12px;
+  padding: 0.75rem 0.95rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: transform 140ms ease, filter 140ms ease, background 140ms ease,
+    border-color 140ms ease;
+}
+
+.primaryBtn {
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  background: linear-gradient(
+    180deg,
+    rgba(34, 211, 238, 0.16),
+    rgba(8, 145, 178, 0.12)
+  );
+  color: var(--text-main);
+
+  &:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+  }
+}
+
+.secondaryBtn {
+  border: 1px solid var(--light-border);
+  background: var(--sec-layer);
+  color: var(--text-main);
+
+  &:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+  }
+}
+
+.ghostBtn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+
+  &:hover {
+    border-color: var(--light-border);
+    background: rgba(255, 255, 255, 0.04);
+    transform: translateY(-1px);
+  }
+}
+
+// no hover “lift” on mobile
+@include respond($bp-sm) {
+  .primaryBtn:hover,
+  .secondaryBtn:hover,
+  .ghostBtn:hover {
+    transform: none;
+  }
+}
+
+.meta {
+  position: relative;
+  z-index: 1;
+  margin-top: 1rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--light-border);
+  color: var(--text-muted);
+  line-height: 1.5;
+  font-size: 0.98rem;
+}
+
+.metaLabel {
+  color: var(--text-secondary);
+  font-weight: 800;
+  margin-right: 0.35rem;
+}

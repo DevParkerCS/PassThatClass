@@ -1,4 +1,12 @@
 User-agent: *
-Allow: /
+Disallow: /dashboard
+Disallow: /account
+Disallow: /class/
+Disallow: /quiz/
+
+# Utility pages that shouldn't be crawled much
+Disallow: /reset-password
+Disallow: /billing/success
+Disallow: /email-confirmed
 
 Sitemap: https://passthatclass.com/sitemap.xml

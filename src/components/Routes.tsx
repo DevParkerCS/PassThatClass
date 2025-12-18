@@ -15,6 +15,7 @@ import { ForgotPassword } from "../Pages/Authentication/ForgotPassword/ForgotPas
 import { ResetPassword } from "../Pages/Authentication/ResetPassword/ResetPassword";
 import { Upgraded } from "../Pages/Upgraded/Upgraded";
 import { Contact } from "../Pages/Contact/Contact";
+import { NotFoundPage } from "../Pages/NotFound/NotFound";
 
 export type WithRequired<T, K extends keyof T> = Omit<T, K> &
   Required<Pick<T, K>>;
@@ -115,6 +116,10 @@ const routeTree: RouteConfig[] = [
   {
     path: "/contact",
     element: Contact,
+  },
+  {
+    path: "*",
+    element: NotFoundPage,
   },
 ];
 

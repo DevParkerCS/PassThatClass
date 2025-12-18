@@ -27,6 +27,7 @@ import {
   setRecoveryFlag,
 } from "./AuthUtils";
 import { BillingError } from "../../classes/ErrorClasses";
+import { useErrorContext } from "../ErrorContext/ErrorContext";
 
 export const AuthContext = createContext<AuthState | null>(null);
 
@@ -67,6 +68,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     if (allowPasswordChange) return "recovery";
     return "authed";
   }, [loading, session, allowPasswordChange]);
+  const errorCtx = useErrorContext();
 
   const resetAuthState = () => {
     clearRecoveryFlag();
@@ -102,7 +104,13 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     if (allowPasswordChange) return;
     if (loadedProfile.current) return;
 
-    loadProfile({ loadedProfile, session, setLoading, setProfile });
+    (async () => {
+      try {
+        await loadProfile({ loadedProfile, session, setLoading, setProfile });
+      } catch (e) {
+        errorCtx.setError("Error loading profile");
+      }
+    })();
   }, [session?.user?.id, allowPasswordChange]);
 
   const decrementGenerations = () => {
@@ -159,18 +167,26 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     await resendVerificationUtil({ email, setAuthError });
 
   const sendReset = async (email: string) => {
-    const err = await sendResetUtil({ email, setAuthError });
-    return err;
+    try {
+      const err = await sendResetUtil({ email, setAuthError });
+      return err;
+    } catch (e) {
+      throw e;
+    }
   };
 
   const resetPassword = async (newPassword: string) => {
-    await resetPasswordUtil({
-      newPassword,
-      resetAuthState,
-      setAuthError,
-      setLoading,
-    });
-    navigate("/login", { replace: true });
+    try {
+      await resetPasswordUtil({
+        newPassword,
+        resetAuthState,
+        setAuthError,
+        setLoading,
+      });
+      navigate("/login", { replace: true });
+    } catch (e) {
+      throw e;
+    }
   };
 
   const createStripeCheckout = async () => {
@@ -191,6 +207,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         throw new BillingError("NOT_SIGNED_IN", undefined, err.status);
       if (err.status === 409)
         throw new BillingError("EXISTING_PRO_PLAN", undefined, err.status);
+
+      throw e;
     }
   };
 
@@ -242,23 +260,27 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase.auth.getSession();
-      const initial = data.session ?? null;
-      setSession(initial);
+      try {
+        const { data } = await supabase.auth.getSession();
+        const initial = data.session ?? null;
+        setSession(initial);
 
-      const recoveryLater = !!initial && hasValidRecoveryFlag();
-      if (recoveryLater) setAllowPasswordChange(true);
+        const recoveryLater = !!initial && hasValidRecoveryFlag();
+        if (recoveryLater) setAllowPasswordChange(true);
 
-      const uid = initial?.user?.id ?? null;
-      lastUserId.current = uid;
+        const uid = initial?.user?.id ?? null;
+        lastUserId.current = uid;
 
-      if (initial && !recoveryLater) {
-        setLoading(true); // keep spinner up
-        return;
+        if (initial && !recoveryLater) {
+          setLoading(true); // keep spinner up
+          return;
+        }
+
+        // No session (or recovery): we're done loading
+        setLoading(false);
+      } catch (e) {
+        errorCtx.setError("Error loading initial session");
       }
-
-      // No session (or recovery): we're done loading
-      setLoading(false);
     })();
 
     const {

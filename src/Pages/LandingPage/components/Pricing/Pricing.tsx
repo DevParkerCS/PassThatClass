@@ -6,11 +6,13 @@ import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "../../../../context/AuthContext/AuthContext";
 import { BillingError } from "../../../../classes/ErrorClasses";
 import { useState } from "react";
+import { useErrorContext } from "../../../../context/ErrorContext/ErrorContext";
 
 export const Pricing = () => {
   const nav = useNavigate();
   const authCtx = useAuthContext();
   const [loadingStripe, setLoadingStripe] = useState(false);
+  const errorCtx = useErrorContext();
 
   const handleClick = async () => {
     if (loadingStripe) return;
@@ -30,9 +32,13 @@ export const Pricing = () => {
           } else if (e.code === "NOT_SIGNED_IN") {
             nav("/login?upgrade=true");
           } else {
-            console.error(e.code);
+            errorCtx.setError(
+              "Error creating Stripe session.  Please try again later."
+            );
           }
         }
+      } finally {
+        setLoadingStripe(false);
       }
     }
   };

@@ -7,6 +7,7 @@ import { ActiveModal } from "../../../Content";
 import { useContentContext } from "../../../../../../../context/DataContext/ContentContext";
 import { Spinner } from "../../../../../../../components/Spinner/Spinner";
 import { AutoResizeTextarea } from "../../../../../../../components/AutoResizeTextArea/AutoResizeTextArea";
+import { useErrorContext } from "../../../../../../../context/ErrorContext/ErrorContext";
 
 type EditModalProps = {
   contentId: string;
@@ -20,6 +21,7 @@ export const EditModal = ({
   classId,
 }: EditModalProps) => {
   const contentCtx = useContentContext();
+  const errorCtx = useErrorContext();
 
   const originalTitleRef = useRef<string>("");
   const [editedTitle, setEditedTitle] = useState<string>("");
@@ -75,7 +77,7 @@ export const EditModal = ({
       await contentCtx.updateTitle(contentId, classId, next);
       goBackToContent();
     } catch (e) {
-      console.log("Error saving content", e);
+      errorCtx.setError("Error saving content.  Please try again.");
       setSaving(false);
     }
   };
@@ -115,7 +117,7 @@ export const EditModal = ({
 
             {!ready ? (
               <div className={shared.loadingWrapper}>
-                <Spinner size="l" />
+                <Spinner size="m" />
               </div>
             ) : (
               <div className={styles.inputsWrapper}>

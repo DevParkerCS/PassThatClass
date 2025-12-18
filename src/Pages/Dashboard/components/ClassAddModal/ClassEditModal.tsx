@@ -11,6 +11,7 @@ import styles from "./ClassAddModal.module.scss";
 import { Spinner } from "../../../../components/Spinner/Spinner";
 import { useClassesContext } from "../../../../context/DataContext/ClassesContext";
 import { VerifyDelete } from "../../../ClassFolder/components/Content/components/ContentModals/DeleteModal/DeleteModal";
+import { useErrorContext } from "../../../../context/ErrorContext/ErrorContext";
 
 type ClassEditProps = {
   setEditActive: Dispatch<SetStateAction<boolean>>;
@@ -29,6 +30,7 @@ export const ClassEditModal = ({ setEditActive, classId }: ClassEditProps) => {
   const [verifying, setVerifying] = useState(false);
 
   const lastClassIdRef = useRef<string | null>(null);
+  const errorCtx = useErrorContext();
 
   // Initialize title when opening / switching classes (without clobbering user typing)
   useEffect(() => {
@@ -87,7 +89,7 @@ export const ClassEditModal = ({ setEditActive, classId }: ClassEditProps) => {
       await classesCtx.editClass(classId, next);
       setEditActive(false);
     } catch (err) {
-      console.log(err);
+      errorCtx.setError("Error saving class.");
     } finally {
       setLoading(false);
     }
@@ -107,7 +109,7 @@ export const ClassEditModal = ({ setEditActive, classId }: ClassEditProps) => {
       setVerifying(false);
       setEditActive(false);
     } catch (err) {
-      console.log(err);
+      errorCtx.setError("Error deleting class.");
       setDeleting(false);
     }
   };

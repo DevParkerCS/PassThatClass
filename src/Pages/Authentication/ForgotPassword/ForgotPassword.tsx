@@ -4,12 +4,14 @@ import { useNavigate } from "react-router-dom";
 import styles from "../Authentication.module.scss";
 import { useAuthContext } from "../../../context/AuthContext/AuthContext";
 import { Input } from "../Authentication";
+import { useErrorContext } from "../../../context/ErrorContext/ErrorContext";
 
 export const ForgotPassword = () => {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
 
   const auth = useAuthContext();
+  const errorCtx = useErrorContext();
   const nav = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -18,8 +20,8 @@ export const ForgotPassword = () => {
       await auth.sendReset(email);
       setSent(true);
     } catch (e) {
-      // keep UI calm; auth context likely handles errors elsewhere
-      setSent(true);
+      errorCtx.setError("Error sending reset email.  Please try again.");
+      setSent(false);
     }
   };
 

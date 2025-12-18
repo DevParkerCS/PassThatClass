@@ -7,6 +7,7 @@ import { Spinner } from "../../../../../../../components/Spinner/Spinner";
 import { ContentMeta } from "../../../../../../../context/DataContext/types";
 import { useContentContext } from "../../../../../../../context/DataContext/ContentContext";
 import { ActiveModal } from "../../../Content";
+import { useErrorContext } from "../../../../../../../context/ErrorContext/ErrorContext";
 
 type DeleteModalProps = {
   contentId: string;
@@ -25,6 +26,7 @@ export const DeleteModal = ({
   const [title, setTitle] = useState("");
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
+  const errorCtx = useErrorContext();
 
   useEffect(() => {
     setLoading(true);
@@ -44,7 +46,7 @@ export const DeleteModal = ({
       setDeleting(false);
     } catch (e) {
       setDeleting(false);
-      console.log(e);
+      errorCtx.setError("There was an error deleting. Please try again.");
     }
   };
 

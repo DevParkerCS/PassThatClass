@@ -3,7 +3,7 @@ import { Dispatch, ReactNode, SetStateAction } from "react";
 export type ClassesState = {
   classes: ClassMeta[];
   classesById: ClassesById;
-  callClasses: () => void;
+  callClasses: () => Promise<void>;
   AddClass: (name: string) => Promise<void>;
   classesLoading: boolean;
   classesError: string;

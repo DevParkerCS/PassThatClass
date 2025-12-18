@@ -36,7 +36,7 @@ export const loadProfile = async ({
     setProfile(data);
   } catch (e) {
     loadedProfile.current = false;
-    console.error(e);
+    throw e;
   } finally {
     setLoading(false);
   }
@@ -60,9 +60,13 @@ export const resendVerificationUtil = async ({
       },
     });
 
-    if (error) setAuthError(error);
-  } catch {
+    if (error) {
+      setAuthError(error);
+      throw error;
+    }
+  } catch (e) {
     setAuthError({ message: "Something went wrong. Try again." } as any);
+    throw e;
   }
 };
 
@@ -86,18 +90,25 @@ export const handleSignupUtil = async ({
   if (loading) return;
   setLoading(true);
   setAuthError(null);
+  try {
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: `${window.location.origin}/email-confirmed`,
+      },
+    });
 
-  const { error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: `${window.location.origin}/email-confirmed`,
-    },
-  });
-
-  if (!error) setNeedsVerify(true);
-  if (error) setAuthError(error);
-  setLoading(false);
+    if (!error) setNeedsVerify(true);
+    if (error) {
+      setAuthError(error);
+      throw error;
+    }
+  } catch (e) {
+    setAuthError({ message: "Error signing up" } as any);
+  } finally {
+    setLoading(false);
+  }
 };
 
 type HandleLoginUtilParams = {
@@ -140,7 +151,7 @@ export const handleLoginUtil = async ({
     if (error) {
       setAuthError(error);
       setLoading(false);
-      return;
+      throw error;
     }
 
     // Successful login: clear any stale “verify” UI + recovery state
@@ -159,7 +170,7 @@ export const handleLoginUtil = async ({
       setProfile(null);
     }
   } catch (e) {
-    console.error(e);
+    throw e;
     setLoading(false);
   }
 };
@@ -181,7 +192,11 @@ export const handleLogoutUtil = async ({
   const { error } = await supabase.auth.signOut();
 
   // Even if signOut errors (network, etc), clear local UI state so you don’t get “stuck authed”
-  if (error) setAuthError(error);
+  if (error) {
+    setAuthError(error);
+    resetAuthState();
+    throw error;
+  }
 
   resetAuthState();
 };
@@ -199,7 +214,10 @@ export const sendResetUtil = async ({
     redirectTo: `${window.location.origin}/reset-password`,
   });
 
-  if (error) setAuthError(error);
+  if (error) {
+    setAuthError(error);
+    throw error;
+  }
 
   return error;
 };
@@ -228,7 +246,11 @@ export const resetPasswordUtil = async ({
   }
 
   clearRecoveryFlag();
-  await supabase.auth.signOut();
+  try {
+    await supabase.auth.signOut();
+  } catch (e) {
+    throw e;
+  }
 
   resetAuthState();
 };

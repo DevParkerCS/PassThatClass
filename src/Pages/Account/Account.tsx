@@ -6,6 +6,7 @@ import { Spinner } from "../../components/Spinner/Spinner";
 import { useAuthContext } from "../../context/AuthContext/AuthContext";
 import { ResetModal } from "../ClassFolder/components/Content/components/ContentModals/ResetModal/ResetModal";
 import { DeleteAccountModal } from "./components/DeleteAccount/DeleteAccount";
+import { useErrorContext } from "../../context/ErrorContext/ErrorContext";
 
 export const Account = () => {
   const authCtx = useAuthContext();
@@ -17,6 +18,7 @@ export const Account = () => {
 
   const [resetOpen, setResetOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const errorCtx = useErrorContext();
 
   useEffect(() => {
     if (authCtx.authMode === "authed") {
@@ -32,6 +34,9 @@ export const Account = () => {
   const remaining = authCtx.profile?.generations_remaining_this_period ?? 0;
   const limit = authCtx.profile?.plan?.monthly_generation_limit ?? 0;
 
+  const planStatus = authCtx.profile?.subscription_status ?? null;
+  const isPastDue = planStatus === "past_due";
+
   const usageLabel = useMemo(() => {
     if (!authCtx.profile) return "—";
     return `Remaining ${remaining} / ${limit} generations`;
@@ -43,7 +48,7 @@ export const Account = () => {
       setLoading(true);
       await authCtx.handleLogout();
     } catch (e) {
-      console.error("Error logging out");
+      errorCtx.setError("There was an error logging out.  Please try again.");
       setLoading(false);
     }
   };
@@ -59,6 +64,9 @@ export const Account = () => {
         await authCtx.createStripeCheckout();
       }
     } catch (e) {
+      errorCtx.setError(
+        "There was an error creating a Stripe session.  Please try again later."
+      );
       setLoadingStripe(false);
     }
   };
@@ -105,6 +113,27 @@ export const Account = () => {
                     {planId === "free" ? "Upgrade plan" : "Manage billing"}
                   </button>
                 </div>
+
+                {isPastDue && (
+                  <div className={`${styles.itemRow} ${styles.pastDueRow}`}>
+                    <p className={styles.itemTitle}>Payment</p>
+                    <p className={styles.pastDueText}>
+                      Payment failed — update your billing info to keep Pro
+                      access.
+                    </p>
+
+                    <button
+                      className={`${styles.itemCta} ${
+                        loadingStripe ? styles.stripeLoading : ""
+                      }`}
+                      onClick={handleManage}
+                      disabled={loadingStripe}
+                      aria-busy={loadingStripe}
+                    >
+                      Update payment
+                    </button>
+                  </div>
+                )}
 
                 <div className={`${styles.itemRow} ${styles.itemRowNoCta}`}>
                   <p className={styles.itemTitle}>Usage</p>

@@ -13,6 +13,7 @@ import { Spinner } from "../../../../../../../components/Spinner/Spinner";
 import { formatTime } from "../../../../../../Quiz/components/Results/Results";
 import { useNavigate } from "react-router-dom";
 import { useClassesContext } from "../../../../../../../context/DataContext/ClassesContext";
+import { useErrorContext } from "../../../../../../../context/ErrorContext/ErrorContext";
 
 type ReviewModalProps = {
   contentId: string;
@@ -33,6 +34,7 @@ export const ReviewModal = ({
   const [loading, setLoading] = useState(true);
   const nav = useNavigate();
 
+  const errorCtx = useErrorContext();
   const closeToContent = () => setActiveModal("content");
 
   function formatSupabaseDate(timestamp: string): string {
@@ -62,7 +64,7 @@ export const ReviewModal = ({
         const data = await contentCtx.getPastAttempts(contentId);
         setAttempts(data ?? []);
       } catch (e) {
-        console.log(e);
+        errorCtx.setError("Error getting past attempts");
       } finally {
         setLoading(false);
       }

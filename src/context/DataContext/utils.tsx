@@ -54,8 +54,6 @@ export const fetchContent = async (
       ...item,
     }));
 
-    console.log(data);
-
     setContentById((prev) => ({
       ...prev,
       [classId]: data,

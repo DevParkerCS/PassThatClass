@@ -11,6 +11,7 @@ import {
 import { fetchClasses } from "./utils";
 import { useAuthContext } from "../AuthContext/AuthContext";
 import { useShallowMemo } from "../../hooks/useShallowMemo";
+import { useErrorContext } from "../ErrorContext/ErrorContext";
 
 export const ClassesContext = createContext<ClassesState | null>(null);
 
@@ -29,11 +30,19 @@ export const ClassesProvider = ({ children }: DataProviderProps) => {
   const [classesError, setClassesError] = useState("");
   const classesFetched = useRef(false);
   const auth = useAuthContext();
+  const errorCtx = useErrorContext();
 
   useEffect(() => {
     if (auth.authMode === "authed" && !classesFetched.current) {
-      classesFetched.current = true;
-      callClasses();
+      (async () => {
+        classesFetched.current = true;
+        try {
+          await callClasses();
+        } catch (e) {
+          classesFetched.current = false;
+          errorCtx.setError("Error loading classes");
+        }
+      })();
     }
   }, [auth.authMode]);
 
@@ -63,14 +72,12 @@ export const ClassesProvider = ({ children }: DataProviderProps) => {
     try {
       await fetchClasses(setClassesById, setClasses, auth.session.access_token);
     } catch (err: any) {
-      console.error("Error in fetchClasses", err);
-
       if (axios.isAxiosError(err) && err.response?.status === 401) {
         await auth.handleLogout();
         return;
       }
-
       setClassesError("Error getting classes");
+      throw err;
     } finally {
       setClassesLoading(false);
     }

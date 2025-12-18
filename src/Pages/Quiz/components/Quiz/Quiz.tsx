@@ -10,6 +10,7 @@ import { QuizMode } from "../../QuizContent";
 import { QuizQuestionType } from "../../../../context/DataContext/types";
 import { Spinner } from "../../../../components/Spinner/Spinner";
 import { useContentContext } from "../../../../context/DataContext/ContentContext";
+import { useErrorContext } from "../../../../context/ErrorContext/ErrorContext";
 
 type QuizProps = {
   mode: QuizMode;
@@ -38,6 +39,7 @@ export const Quiz = ({
   const [guessedIndexes, setGuessedIndexes] = useState<number[]>([]);
   const [questionsHeight, setQuestionsHeight] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
+  const errorCtx = useErrorContext();
 
   // ✅ tracks breakpoint (so it updates if user resizes)
   const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 578);
@@ -76,7 +78,7 @@ export const Quiz = ({
 
         setMode("reviewing");
       } catch (e) {
-        console.log("error");
+        errorCtx.setError("Error loading review data");
       } finally {
         setLoading(false);
       }

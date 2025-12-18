@@ -260,7 +260,6 @@ export const ContentProvider = ({ children }: DataProviderProps) => {
     quizId: string
   ) => {
     try {
-      console.log(numCorrect);
       const params = { numCorrect, seconds, incorrectIndexes, guessedIndexes };
       const res = await axios.post(
         `${process.env.REACT_APP_BACKEND_API}/quiz/${quizId}/attempt`,
@@ -320,7 +319,6 @@ export const ContentProvider = ({ children }: DataProviderProps) => {
       );
 
       const data: QuizAttempts = res.data;
-      console.log(data);
       attemptsById[quizId] = data;
       return data;
     } catch (e) {
@@ -371,7 +369,6 @@ export const ContentProvider = ({ children }: DataProviderProps) => {
         ...prev,
         [classId]: prev[classId]?.map((p) => {
           if (p.id === newId) {
-            console.log(p);
             p = {
               ...p,
               created_at: new Date().toISOString(),
@@ -411,7 +408,7 @@ export const ContentProvider = ({ children }: DataProviderProps) => {
     } catch (e) {
       auth.incrementGenerations();
       contentIds.current.delete(newId);
-      console.error(e);
+      throw e;
     }
   };
 

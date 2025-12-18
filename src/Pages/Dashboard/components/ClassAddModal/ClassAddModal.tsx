@@ -8,6 +8,7 @@ import {
 } from "react";
 import styles from "./ClassAddModal.module.scss";
 import { Spinner } from "../../../../components/Spinner/Spinner";
+import { useErrorContext } from "../../../../context/ErrorContext/ErrorContext";
 
 type ClassAddModalProps = {
   setModalOpen: Dispatch<SetStateAction<boolean>>;
@@ -18,6 +19,7 @@ export const ClassAddModal = ({ setModalOpen, cb }: ClassAddModalProps) => {
   const [input, setInput] = useState("");
   const [inputError, setInputError] = useState(false);
   const [loading, setLoading] = useState(false);
+  const errorCtx = useErrorContext();
 
   const safeClose = () => {
     if (!loading) setModalOpen(false);
@@ -51,7 +53,7 @@ export const ClassAddModal = ({ setModalOpen, cb }: ClassAddModalProps) => {
       await cb(trimmed);
       setModalOpen(false);
     } catch (err) {
-      console.log(err);
+      errorCtx.setError("Error adding class.  Please try again.");
       setLoading(false);
     }
   };

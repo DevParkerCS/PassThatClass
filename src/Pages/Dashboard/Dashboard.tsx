@@ -16,6 +16,7 @@ import { Spinner } from "../../components/Spinner/Spinner";
 import { useAuthContext } from "../../context/AuthContext/AuthContext";
 import { useClassesContext } from "../../context/DataContext/ClassesContext";
 import { ClassEditModal } from "./components/ClassAddModal/ClassEditModal";
+import { useErrorContext } from "../../context/ErrorContext/ErrorContext";
 
 export const Dashboard = () => {
   const {
@@ -30,6 +31,7 @@ export const Dashboard = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const nav = useNavigate();
   const auth = useAuthContext();
+  const errorCtx = useErrorContext();
 
   useEffect(() => {
     document.title = "Dashboard - PassThatClass";
@@ -62,8 +64,7 @@ export const Dashboard = () => {
       await AddClass(name);
       setIsModalOpen(false);
     } catch (e) {
-      console.error("Error adding class", e);
-      // you could surface a toast here later
+      errorCtx.setError("Error adding class.");
     } finally {
       setIsSubmitting(false);
     }
@@ -80,7 +81,7 @@ export const Dashboard = () => {
     try {
       await callClasses();
     } catch (e) {
-      console.error("Error refetching classes", e);
+      errorCtx.setError("Error loading classes");
     }
   };
 

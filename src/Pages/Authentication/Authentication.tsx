@@ -5,6 +5,7 @@ import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 
 import styles from "./Authentication.module.scss";
 import { useAuthContext } from "../../context/AuthContext/AuthContext";
+import { useErrorContext } from "../../context/ErrorContext/ErrorContext";
 
 export const Authentication = () => {
   const [loggingIn, setLoggingIn] = useState(true);
@@ -128,6 +129,7 @@ const formatCooldown = (s: number) => `${s}s`;
 export const ConfirmEmail = ({ email }: ConfirmEmailProps) => {
   const auth = useAuthContext();
   const nav = useNavigate();
+  const errorCtx = useErrorContext();
 
   const [sending, setSending] = useState(false);
   const [cooldownLeft, setCooldownLeft] = useState(0);
@@ -190,7 +192,9 @@ export const ConfirmEmail = ({ email }: ConfirmEmailProps) => {
       setJustSent(true);
       startCooldown();
     } catch (e) {
-      console.error(e);
+      errorCtx.setError(
+        "Error sending verification email.  Please try again later."
+      );
     } finally {
       setSending(false);
     }
@@ -288,7 +292,7 @@ export const AuthForm = ({
         await auth.handleSignup(email, password);
       }
     } catch (e) {
-      console.log(e);
+      setError("An error occured while creating account.");
     }
   };
 

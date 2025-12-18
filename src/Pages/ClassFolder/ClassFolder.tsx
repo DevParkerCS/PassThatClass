@@ -10,6 +10,7 @@ import { useAuthContext } from "../../context/AuthContext/AuthContext";
 import { Spinner } from "../../components/Spinner/Spinner";
 import { useContentContext } from "../../context/DataContext/ContentContext";
 import { useClassesContext } from "../../context/DataContext/ClassesContext";
+import { useErrorContext } from "../../context/ErrorContext/ErrorContext";
 
 export const ClassFolder = () => {
   const { classId, className } = useParams<{
@@ -17,9 +18,10 @@ export const ClassFolder = () => {
     className: string;
   }>();
   const content = useContentContext();
-  const classesCtx = useClassesContext();
+  const errorCtx = useErrorContext();
   const auth = useAuthContext();
   const nav = useNavigate();
+  const [errored, setErrored] = useState(false);
 
   useEffect(() => {
     document.title = `${className} - PassThatClass`;
@@ -33,7 +35,11 @@ export const ClassFolder = () => {
       return;
     }
 
-    if (auth.authMode === "authed" && !content.contentLoadStatus[classId]) {
+    if (
+      auth.authMode === "authed" &&
+      !content.contentLoadStatus[classId] &&
+      !errored
+    ) {
       getContent(classId);
     }
 
@@ -51,7 +57,8 @@ export const ClassFolder = () => {
     try {
       await content.loadContent(classId);
     } catch (e) {
-      console.log(e);
+      setErrored(true);
+      errorCtx.setError("Error loading content for class.");
     }
   };
 

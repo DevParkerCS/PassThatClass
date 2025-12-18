@@ -4,7 +4,7 @@
 .topContent {
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 10000;
   background: var(--dark-bg);
 }
 
@@ -150,7 +150,7 @@
   @include respond($bp-sm) {
     display: block;
     position: relative;
-    z-index: 110;
+    z-index: 10000;
 
     max-height: 0px;
     overflow: hidden;
@@ -213,7 +213,7 @@
     right: 0;
     bottom: 0;
 
-    z-index: 90;
+    z-index: 9000;
     background: transparent;
   }
 }
@@ -312,5 +312,68 @@
     color: var(--text-main);
     background: var(--cyan-soft);
     border-color: var(--light-border);
+  }
+}
+
+.errorCard {
+  position: fixed;
+  top: 72px;
+  right: 14px;
+  z-index: 20000;
+
+  width: min(420px, calc(100vw - 28px));
+  background: var(--first-layer);
+  border: 1px solid var(--error-red);
+  border-radius: var(--mid-radius);
+  box-shadow: $dark-shadow;
+
+  padding: 0.85rem 0.9rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.65rem;
+
+  @include respond($bp-sm) {
+    top: 64px;
+    right: 10px;
+    width: min(420px, calc(100vw - 20px));
+  }
+}
+
+.errorText {
+  margin: 0;
+  color: var(--text-main);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  min-width: 0;
+}
+
+.errorClose {
+  flex: 0 0 auto;
+
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-main);
+  cursor: pointer;
+
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+
+  display: grid;
+  place-items: center;
+
+  transition: background 120ms ease, border-color 120ms ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--error-red);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--error-red);
+    box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.18);
   }
 }

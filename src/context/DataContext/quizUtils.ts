@@ -163,14 +163,18 @@ export const addNewQuiz = async (params: {
     formData.append("images", file);
   });
 
-  await axios.post(
-    `${process.env.REACT_APP_BACKEND_API}/quiz/from-notes`,
-    formData,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
+  try {
+    await axios.post(
+      `${process.env.REACT_APP_BACKEND_API}/quiz/from-notes`,
+      formData,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+  } catch (e) {
+    throw e;
+  }
 };

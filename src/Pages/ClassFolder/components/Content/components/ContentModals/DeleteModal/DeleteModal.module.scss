@@ -31,6 +31,7 @@
   overflow: hidden;
   position: relative;
   pointer-events: auto;
+  min-height: 200px;
 
   &.loading {
     min-height: 200px;

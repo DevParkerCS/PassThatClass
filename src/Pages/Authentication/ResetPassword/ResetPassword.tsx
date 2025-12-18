@@ -50,6 +50,8 @@ export const ResetPassword = () => {
     setSubmitting(true);
     try {
       await auth.resetPassword(password);
+    } catch (e) {
+      setError("Error resetting password.");
     } finally {
       setSubmitting(false);
     }

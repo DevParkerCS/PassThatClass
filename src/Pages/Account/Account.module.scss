@@ -332,3 +332,14 @@
     }
   }
 }
+
+.pastDueRow {
+  border-top: 1px solid var(--light-border);
+  padding-top: 0.85rem;
+  margin-top: 0.85rem;
+}
+
+.pastDueText {
+  color: var(--error-text, #ff6b6b);
+  font-weight: 650;
+}

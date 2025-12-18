@@ -5,10 +5,12 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBars, faX } from "@fortawesome/free-solid-svg-icons";
 import { useEffect, useMemo, useState } from "react";
 import logo from "../../assets/logo.png";
+import { useErrorContext } from "../../context/ErrorContext/ErrorContext";
 
 export const Nav = () => {
   const auth = useAuthContext();
   const nav = useNavigate();
+  const errorCtx = useErrorContext();
 
   const isAuthed = auth.authMode === "authed";
   const [menuOpen, setMenuOpen] = useState(false);
@@ -54,7 +56,7 @@ export const Nav = () => {
         <button
           type="button"
           className={styles.brand}
-          onClick={() => handleNav("/")}
+          onClick={() => (isAuthed ? handleNav("/dashboard") : handleNav("/"))}
           aria-label="Go to home"
         >
           <img className={styles.navImg} src={logo} alt="PassThatClass logo" />
@@ -139,6 +141,21 @@ export const Nav = () => {
           className={styles.mobileOverlay}
           onClick={() => setMenuOpen(false)}
         />
+      )}
+
+      {errorCtx.error && (
+        <div className={styles.errorCard} role="alert" aria-live="assertive">
+          <p className={styles.errorText}>{errorCtx.error}</p>
+
+          <button
+            type="button"
+            className={styles.errorClose}
+            aria-label="Dismiss error"
+            onClick={errorCtx.closeError}
+          >
+            <FontAwesomeIcon icon={faX} />
+          </button>
+        </div>
       )}
     </div>
   );

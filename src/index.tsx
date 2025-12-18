@@ -16,6 +16,7 @@ import { ContentProvider } from "./context/DataContext/ContentContext";
 import { AuthProvider } from "./context/AuthContext/AuthContext";
 import { routes } from "./components/Routes";
 import { AppLayout } from "./layout";
+import { ErrorProvider } from "./context/ErrorContext/ErrorContext";
 
 const root = ReactDOM.createRoot(
   document.getElementById("root") as HTMLElement
@@ -43,18 +44,20 @@ function ScrollToHash() {
 root.render(
   <Router>
     <ScrollToHash />
-    <AuthProvider>
-      <ClassesProvider>
-        <ContentProvider>
-          <Routes>
-            <Route element={<AppLayout />}>
-              {routes.map(({ element: PageElement, ...r }) => (
-                <Route path={r.path} element={<PageElement />} />
-              ))}
-            </Route>
-          </Routes>
-        </ContentProvider>
-      </ClassesProvider>
-    </AuthProvider>
+    <ErrorProvider>
+      <AuthProvider>
+        <ClassesProvider>
+          <ContentProvider>
+            <Routes>
+              <Route element={<AppLayout />}>
+                {routes.map(({ element: PageElement, ...r }) => (
+                  <Route path={r.path} element={<PageElement />} />
+                ))}
+              </Route>
+            </Routes>
+          </ContentProvider>
+        </ClassesProvider>
+      </AuthProvider>
+    </ErrorProvider>
   </Router>
 );

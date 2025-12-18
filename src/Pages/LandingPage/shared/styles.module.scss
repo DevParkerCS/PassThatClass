@@ -171,3 +171,13 @@
 .highlightSoft {
   color: var(--cyan-soft);
 }
+
+.sectionImgWrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.sectionImg {
+  display: block; // keeps it nice even if you change layout later
+}

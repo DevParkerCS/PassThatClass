@@ -11,7 +11,7 @@ export const Upload = () => {
           Just upload your notes and let us take care of the rest.
         </p>
 
-        <picture>
+        <picture className={shared.sectionImgWrap}>
           <source srcSet={itemMbl} media="(max-width: 577px)" />
           <img src={item} className={shared.sectionImg} alt="Example Quiz" />
         </picture>

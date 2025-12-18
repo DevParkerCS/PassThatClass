@@ -70,7 +70,7 @@
 }
 
 .sectionImg {
-  width: min(70%, 900px);
+  width: min(var(--app-width), 900px);
   border-radius: var(--mid-radius);
   margin-top: 1rem;
   box-shadow: $sm-dark-shadow;
@@ -113,7 +113,7 @@
   border: 1px solid var(--light-border);
   color: var(--text-secondary);
   flex: 1 1 260px;
-  max-width: 340px;
+  max-width: 220px;
 
   @include respond($bp-md) {
     flex: 1 1 220px;

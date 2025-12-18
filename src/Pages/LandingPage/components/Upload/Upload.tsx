@@ -1,5 +1,5 @@
 import shared from "../../shared/styles.module.scss";
-import item from "../../../../assets/PTCQuizItem.png";
+import item from "../../../../assets/PTCAsset-min.png";
 
 export const Upload = () => {
   return (

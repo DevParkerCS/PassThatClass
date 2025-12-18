@@ -9,4 +9,4 @@ Disallow: /reset-password
 Disallow: /billing/success
 Disallow: /email-confirmed
 
-Sitemap: https://passthatclass.com/sitemap.xml
+Sitemap: https://passthatclass.com/sitemap-ptc-live.xml

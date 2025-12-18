@@ -2,14 +2,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import shared from "../ContentModal.module.scss";
 import styles from "./ReviewModal.module.scss";
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
-import {
-  Dispatch,
-  SetStateAction,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { ActiveModal } from "../../../Content";
 import { useContentContext } from "../../../../../../../context/DataContext/ContentContext";
 import {
@@ -40,6 +33,8 @@ export const ReviewModal = ({
   const [loading, setLoading] = useState(true);
   const nav = useNavigate();
 
+  const closeToContent = () => setActiveModal("content");
+
   function formatSupabaseDate(timestamp: string): string {
     const date = new Date(timestamp);
     if (Number.isNaN(date.getTime())) return timestamp;
@@ -65,11 +60,11 @@ export const ReviewModal = ({
       try {
         setLoading(true);
         const data = await contentCtx.getPastAttempts(contentId);
-        setAttempts(data);
-        setLoading(false);
+        setAttempts(data ?? []);
       } catch (e) {
-        setLoading(false);
         console.log(e);
+      } finally {
+        setLoading(false);
       }
     })();
   }, [contentId]);
@@ -89,56 +84,78 @@ export const ReviewModal = ({
   };
 
   return (
-    <div>
+    <div className={styles.modalRoot}>
+      {/* Backdrop */}
       <div
         className={shared.modalBackground}
-        onClick={() => setActiveModal("content")}
-      ></div>
+        onMouseDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          closeToContent();
+        }}
+      />
 
+      {/* Fullscreen centering wrapper */}
       <div className={shared.modalWrapper}>
         <div className={shared.outsideWrapper}>
-          <div
+          <button
+            type="button"
             className={shared.exitBtn}
-            onClick={() => setActiveModal("content")}
+            onClick={closeToContent}
+            aria-label="Close"
           >
             <FontAwesomeIcon icon={faXmark} />
-          </div>
-          <p className={shared.modalTitle}>Past Attempts</p>
+          </button>
 
-          {loading ? (
-            <Spinner size="m" />
-          ) : (
-            <div className={styles.reviewsWrapper}>
-              {/* Header */}
-              <div className={styles.reviewHeader}>
-                <p className={styles.reviewStat}>#</p>
-                <p className={styles.reviewStat}>Date</p>
-                <p className={styles.reviewStat}>Score</p>
-                <p className={styles.reviewStat}>Time</p>
-                <p className={styles.reviewStat}></p>{" "}
-                {/* empty header for button column */}
+          <div className={styles.modalBody}>
+            <p className={shared.modalTitle}>Past Attempts</p>
+            <p className={styles.subTitle}>
+              Review your previous runs, scores, and time spent.
+            </p>
+
+            {loading ? (
+              <div className={styles.loadingWrap}>
+                <Spinner size="m" txt="Loading attempts..." />
               </div>
-
-              {attempts.map((a, i) => (
-                <div key={a.id} className={styles.reviewRow}>
-                  <p className={styles.reviewStat}>{attempts.length - i}</p>
-                  <p className={styles.reviewStat}>
-                    {formatSupabaseDate(a.completed_at)}
-                  </p>
-                  <p className={styles.reviewStat}>
-                    {a.num_correct} / {selectedInfo.num_items}
-                  </p>
-                  <p className={styles.reviewStat}>{formatTime(a.seconds)}</p>
-                  <button
-                    className={styles.reviewCta}
-                    onClick={() => handleClick(i)}
-                  >
-                    Review
-                  </button>
+            ) : attempts.length === 0 ? (
+              <div className={styles.emptyState}>
+                <p className={styles.emptyTitle}>No attempts yet</p>
+                <p className={styles.emptySub}>
+                  Once you complete a quiz, your attempts will show up here.
+                </p>
+              </div>
+            ) : (
+              <div className={styles.reviewsWrapper}>
+                <div className={styles.reviewHeader}>
+                  <p className={styles.reviewStat}>#</p>
+                  <p className={styles.reviewStat}>Date</p>
+                  <p className={styles.reviewStat}>Score</p>
+                  <p className={styles.reviewStat}>Time</p>
+                  <p className={styles.reviewStat}></p>
                 </div>
-              ))}
-            </div>
-          )}
+
+                {attempts.map((a, i) => (
+                  <div key={a.id} className={styles.reviewRow}>
+                    <p className={styles.reviewStat}>{attempts.length - i}</p>
+                    <p className={styles.reviewStat}>
+                      {formatSupabaseDate(a.completed_at)}
+                    </p>
+                    <p className={styles.reviewStat}>
+                      {a.num_correct} / {selectedInfo.num_items}
+                    </p>
+                    <p className={styles.reviewStat}>{formatTime(a.seconds)}</p>
+
+                    <button
+                      type="button"
+                      className={styles.reviewCta}
+                      onClick={() => handleClick(i)}
+                    >
+                      Review
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

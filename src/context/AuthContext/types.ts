@@ -23,6 +23,7 @@ export type AuthState = {
   setAuthError: Dispatch<SetStateAction<AuthError | null>>;
   createStripeCheckout: () => Promise<void>;
   createStripePortal: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
 };
 
 export type SubscriptionStatus = "none" | "active" | "past_due" | "canceled";

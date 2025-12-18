@@ -2,19 +2,8 @@ import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import shared from "../ContentModal.module.scss";
 import styles from "./EditModal.module.scss";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  Dispatch,
-  SetStateAction,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
 import { ActiveModal } from "../../../Content";
-import {
-  QuizMeta,
-  QuizQuestionType,
-} from "../../../../../../../context/DataContext/types";
 import { useContentContext } from "../../../../../../../context/DataContext/ContentContext";
 import { Spinner } from "../../../../../../../components/Spinner/Spinner";
 import { AutoResizeTextarea } from "../../../../../../../components/AutoResizeTextArea/AutoResizeTextArea";
@@ -31,169 +20,180 @@ export const EditModal = ({
   classId,
 }: EditModalProps) => {
   const contentCtx = useContentContext();
+
+  const originalTitleRef = useRef<string>("");
   const [editedTitle, setEditedTitle] = useState<string>("");
   const [changed, setChanged] = useState(false);
   const [closing, setClosing] = useState(false);
   const [saving, setSaving] = useState(false);
-  let originalTitle = useRef(contentCtx.quizMetaById[contentId].title);
 
   useEffect(() => {
-    setEditedTitle(contentCtx.quizMetaById[contentId].title);
-    originalTitle.current = contentCtx.quizMetaById[contentId].title;
+    const t = contentCtx.quizMetaById[contentId]?.title ?? "";
+    originalTitleRef.current = t;
+    setEditedTitle(t);
   }, [contentCtx.quizMetaById, contentId]);
 
   useEffect(() => {
     const nextChanged =
-      editedTitle.trim() !== "" && editedTitle !== originalTitle.current;
+      editedTitle.trim() !== "" && editedTitle !== originalTitleRef.current;
     setChanged(nextChanged);
   }, [editedTitle]);
 
+  const goBackToContent = () => setActiveModal("content");
+
   const handleClose = () => {
     if (saving) return;
-
-    if (changed) {
-      setClosing(true);
-    } else {
-      setActiveModal("content");
-    }
+    if (changed) setClosing(true);
+    else goBackToContent();
   };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (saving) return;
+      if (closing) setClosing(false);
+      else handleClose();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [saving, closing, changed, editedTitle]);
 
   const handleSave = async () => {
-    if (editedTitle === null || editedTitle === originalTitle.current)
-      setActiveModal("content");
+    if (saving) return;
+
+    const next = editedTitle.trim();
+    const prev = originalTitleRef.current;
+
+    if (!next || next === prev) {
+      goBackToContent();
+      return;
+    }
+
+    setSaving(true);
     try {
-      setSaving(true);
-      await contentCtx.updateTitle(contentId, classId, editedTitle);
-      setSaving(false);
-      setActiveModal("content");
+      await contentCtx.updateTitle(contentId, classId, next);
+      goBackToContent();
     } catch (e) {
-      console.log("Error saving content");
+      console.log("Error saving content", e);
+      setSaving(false);
     }
   };
 
-  return (
-    <div className={`${styles.modalContainer}`}>
-      <div className={shared.modalBackground} onClick={handleClose}></div>
+  const ready = !!editedTitle && !saving;
 
-      {closing && changed ? (
-        <VerifyClose setClosing={setClosing} setActiveModal={setActiveModal} />
-      ) : (
-        ""
+  return (
+    <div className={`${styles.modalContainer} ${saving ? styles.saving : ""}`}>
+      {/* Backdrop */}
+      <div
+        className={shared.modalBackground}
+        onMouseDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          handleClose();
+        }}
+      />
+
+      {/* Verify close overlay */}
+      {closing && changed && (
+        <VerifyClose setClosing={setClosing} onCloseAnyway={goBackToContent} />
       )}
 
+      {/* Modal card */}
       <div className={`${shared.modalWrapper} ${styles.editModalWrapper}`}>
         <div className={shared.outsideWrapper}>
-          <div className={shared.exitBtn} onClick={handleClose}>
+          <button
+            type="button"
+            className={shared.exitBtn}
+            onClick={handleClose}
+            aria-label="Close"
+          >
             <FontAwesomeIcon icon={faXmark} />
+          </button>
+
+          <div className={styles.modalBody}>
+            <p className={shared.modalTitle}>Quick Edit</p>
+
+            {!ready ? (
+              <div className={shared.loadingWrapper}>
+                <Spinner size="l" />
+              </div>
+            ) : (
+              <div className={styles.inputsWrapper}>
+                <div className={styles.inputWrapper}>
+                  <label className={styles.inputLabel}>Title</label>
+                  <AutoResizeTextarea
+                    value={editedTitle}
+                    className={styles.input}
+                    onChange={(e) => setEditedTitle(e.target.value)}
+                  />
+                </div>
+
+                <div className={styles.editBtns}>
+                  <button
+                    type="button"
+                    className={`${styles.editBtn} ${styles.cnclBtn}`}
+                    onClick={handleClose}
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleSave}
+                    className={`${styles.editBtn} ${styles.saveBtn}`}
+                    disabled={!changed}
+                    title={!changed ? "No changes to save" : "Save changes"}
+                  >
+                    Save
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
-
-          <p className={shared.modalTitle}>Quick Edit</p>
-
-          {!editedTitle || saving ? (
-            <div className={shared.loadingWrapper}>
-              <Spinner size="l" />
-            </div>
-          ) : (
-            <div className={styles.inputsWrapper}>
-              <div className={styles.inputWrapper}>
-                <label className={styles.inputLabel}>Title</label>
-                <AutoResizeTextarea
-                  value={editedTitle}
-                  className={styles.input}
-                  onChange={(e) => setEditedTitle(e.target.value)}
-                />
-              </div>
-
-              <div className={styles.editBtns}>
-                <button
-                  className={`${styles.editBtn} ${styles.cnclBtn}`}
-                  onClick={handleClose}
-                >
-                  Cancel
-                </button>
-                {/* <button className={`${styles.editBtn} ${styles.fullBtn}`}>
-                  Open Full Editor
-                </button> */}
-                <button
-                  onClick={handleSave}
-                  className={`${styles.editBtn} ${styles.saveBtn}`}
-                >
-                  Save
-                </button>
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>
   );
 };
 
-type EditQuestionProps = {
-  index: number;
-  editedContent: QuizQuestionType[];
-  setEditedContent: Dispatch<SetStateAction<QuizQuestionType[] | undefined>>;
-};
-
-export const EditQuestion = ({
-  index,
-  editedContent,
-  setEditedContent,
-}: EditQuestionProps) => {
-  return (
-    <div className={`${shared.question}`}>
-      <p className={shared.questionIndex}>{index + 1}</p>
-      <AutoResizeTextarea
-        className={shared.input}
-        value={editedContent[index].question}
-        onChange={(e) =>
-          setEditedContent((prev) => {
-            if (!prev) return prev;
-            const next = [...prev];
-            next[index] = {
-              ...next[index],
-              question: e.target.value,
-            };
-            return next;
-          })
-        }
-      />
-    </div>
-  );
-};
-
 type VerifyCloseProps = {
-  setActiveModal: Dispatch<SetStateAction<ActiveModal>>;
   setClosing: Dispatch<SetStateAction<boolean>>;
+  onCloseAnyway: () => void;
 };
 
 export const VerifyClose = ({
-  setActiveModal,
   setClosing,
+  onCloseAnyway,
 }: VerifyCloseProps) => {
   return (
-    <div>
+    <div className={styles.verifyLayer}>
       <div
         className={`${shared.modalBackground} ${styles.closeBackground}`}
-      ></div>
-      <div className={styles.closeWrapper}>
+        onMouseDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          setClosing(false);
+        }}
+      />
+
+      <div className={styles.closeWrapper} role="dialog" aria-modal="true">
         <p className={styles.closeTxt}>You have unsaved changes.</p>
 
-        <div>
-          <div className={styles.editBtns}>
-            <button
-              className={`${styles.closeBtn} ${styles.cnclBtn}`}
-              onClick={() => setClosing(false)}
-            >
-              Cancel
-            </button>
-            <button
-              className={`${styles.closeBtn} ${styles.clsBtn}`}
-              onClick={() => setActiveModal("content")}
-            >
-              Close
-            </button>
-          </div>
+        <div className={styles.closeBtns}>
+          <button
+            type="button"
+            className={`${styles.closeBtn} ${styles.cnclBtn}`}
+            onClick={() => setClosing(false)}
+          >
+            Keep Editing
+          </button>
+
+          <button
+            type="button"
+            className={`${styles.closeBtn} ${styles.clsBtn}`}
+            onClick={onCloseAnyway}
+          >
+            Discard Changes
+          </button>
         </div>
       </div>
     </div>

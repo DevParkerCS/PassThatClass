@@ -9,7 +9,8 @@ import logo from "../../assets/logo.png";
 export const Nav = () => {
   const auth = useAuthContext();
   const nav = useNavigate();
-  const isAuthed = !!auth.session;
+
+  const isAuthed = auth.authMode === "authed";
   const [menuOpen, setMenuOpen] = useState(false);
 
   const links = useMemo(() => {
@@ -18,7 +19,7 @@ export const Nav = () => {
       { label: "Contact", to: "/contact" },
       isAuthed
         ? { label: "Dashboard", to: "/dashboard" }
-        : { label: "Login / Signup", to: "/login" },
+        : { label: "Log in", to: "/login" },
       { label: "Account", to: "/account", show: isAuthed },
     ];
     return items.filter((x) => x.show !== false);
@@ -50,21 +51,27 @@ export const Nav = () => {
   return (
     <div className={styles.topContent}>
       <nav className={styles.navWrapper}>
-        <div className={styles.titleWrapper} onClick={() => handleNav("/")}>
-          <img className={styles.navImg} src={logo} />
-          <h1 className={styles.navTitle}>PassThatClass</h1>
-        </div>
+        <button
+          type="button"
+          className={styles.brand}
+          onClick={() => handleNav("/")}
+          aria-label="Go to home"
+        >
+          <img className={styles.navImg} src={logo} alt="PassThatClass logo" />
+          <span className={styles.navTitle}>PassThatClass</span>
+        </button>
 
         {/* Desktop links */}
-        <div className={styles.navItems}>
+        <div className={styles.navItems} aria-label="Primary navigation">
           {links.map((l) => (
-            <p
+            <button
               key={l.to}
+              type="button"
               className={styles.navItem}
               onClick={() => handleNav(l.to)}
             >
               {l.label}
-            </p>
+            </button>
           ))}
         </div>
 
@@ -101,17 +108,30 @@ export const Nav = () => {
         className={`${styles.upgradeBanner} ${
           auth.bannerOpen ? styles.active : ""
         }`}
+        role="status"
+        aria-live="polite"
       >
-        <p className={styles.bannerTitle}>You’re out of free generations</p>
-        <p onClick={() => handleNav("/#pricing")} className={styles.bannerCta}>
-          Upgrade your plan
-        </p>
+        <div className={styles.bannerInner}>
+          <div className={styles.bannerText}>
+            <p className={styles.bannerTitle}>You’re out of free generations</p>
+            <button
+              type="button"
+              className={styles.bannerCta}
+              onClick={() => handleNav("/#pricing")}
+            >
+              Upgrade your plan
+            </button>
+          </div>
 
-        <FontAwesomeIcon
-          icon={faX}
-          className={styles.bannerClose}
-          onClick={() => auth.setBannerOpen(false)}
-        />
+          <button
+            type="button"
+            className={styles.bannerClose}
+            aria-label="Dismiss banner"
+            onClick={() => auth.setBannerOpen(false)}
+          >
+            <FontAwesomeIcon icon={faX} />
+          </button>
+        </div>
       </div>
 
       {menuOpen && (

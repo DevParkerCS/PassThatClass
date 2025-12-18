@@ -79,8 +79,8 @@ export const Inputs = ({
   };
 
   return (
-    <div>
-      <form onSubmit={handleSubmit} className={styles.inputsWrapper}>
+    <form onSubmit={handleSubmit} className={styles.form}>
+      <div className={styles.fields}>
         <GradeInput setChosenGrade={setChosenGrade} chosenGrade={chosenGrade} />
         <NumInput
           numQuestions={numQuestions}
@@ -88,24 +88,22 @@ export const Inputs = ({
         />
         <FileInput files={files} setFiles={setFiles} setError={setError} />
         <NotesInput setInput={setInput} input={input} />
-
         <ExamplesInput
           genExamples={genExamples}
           setGenExamples={setGenExamples}
         />
+      </div>
 
-        <div className={styles.submitWrapper}>
-          <p className={styles.genInfo}>
-            <span>1 Generation </span>&bull;{" "}
-            <span>
-              {profile.generations_remaining_this_period} Generations Remaining
-            </span>
-          </p>
-          <button className={styles.submitBtn} type="submit">
-            Generate
-          </button>
-        </div>
-      </form>
-    </div>
+      <div className={styles.submitWrapper}>
+        <p className={styles.genInfo}>
+          <span>1 Generation</span> &bull;{" "}
+          <span>{profile.generations_remaining_this_period} Remaining</span>
+        </p>
+
+        <button className={styles.submitBtn} type="submit">
+          Generate Quiz
+        </button>
+      </div>
+    </form>
   );
 };

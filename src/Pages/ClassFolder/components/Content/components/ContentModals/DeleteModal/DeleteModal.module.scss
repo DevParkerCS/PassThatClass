@@ -1,128 +1,178 @@
 @use "../../../../../../../styles/mixins.scss" as *;
 @import "../../../../../../../styles/variables.module.scss";
 
-.deleteWrapper {
+/* Fullscreen shell so centering always works */
+.modalRoot {
   position: fixed;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 1000;
+  inset: 0;
+  z-index: 5200;
+}
 
-  width: min(500px, 92vw);
-  background-color: var(--sec-layer);
+.modalWrapper {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  z-index: 5201;
+  pointer-events: none;
+
+  @include respond($bp-sm) {
+    padding: 0.9rem;
+  }
+}
+
+.deleteWrapper {
+  width: min(520px, calc(var(--app-width) - 1rem));
+  background: var(--first-layer);
   border-radius: var(--mid-radius);
-  overflow: hidden;
   border: 1px solid var(--light-border);
   box-shadow: $dark-shadow;
-
-  /* helps on short screens */
-  max-height: min(420px, 80svh);
+  overflow: hidden;
+  position: relative;
+  pointer-events: auto;
 
   &.loading {
-    height: 180px;
-  }
-
-  .outsideWrapper {
-    height: 100%;
+    min-height: 200px;
   }
 
   @include respond($bp-sm) {
-    width: 94vw;
     border-radius: 16px;
-    max-height: 85svh;
   }
 }
 
-.exitTxt {
-  font-size: 1.25rem;
+.closeBtn {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+
+  border-radius: 12px;
+  border: 1px solid var(--light-border);
+  background: rgba(255, 255, 255, 0.03);
   color: var(--text-main);
-  text-align: center;
-  margin: 0 auto;
-  width: min(92%, 44ch);
-  line-height: 1.25;
 
-  @include respond($bp-sm) {
-    font-size: 1.05rem;
-    width: 92%;
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease,
+    background 120ms ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    border-color: rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cyan-soft);
+    outline-offset: 2px;
   }
 }
 
-.exitName {
-  font-size: 1.6rem;
-  font-weight: 800;
-  margin-top: 0.35rem;
-
-  /* protect layout from super long titles */
-  overflow-wrap: anywhere;
-  word-break: break-word;
+.modalBody {
+  padding: 1.15rem 1.15rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 
   @include respond($bp-sm) {
-    font-size: 1.25rem;
+    padding: 1rem;
   }
+}
+
+.title {
+  margin: 0;
+  padding-right: 3rem; /* space for X */
+  font-size: 1.35rem;
+  font-weight: 950;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+}
+
+.subTitle {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  font-size: 0.98rem;
+  font-weight: 650;
+}
+
+.nameCard {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--light-border);
+  border-radius: 14px;
+  padding: 0.85rem 0.9rem;
+
+  color: var(--text-main);
+  font-weight: 850;
+  line-height: 1.35;
+
+  overflow-wrap: anywhere;
 }
 
 .exitBtns {
   display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: 1.75rem;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 0.25rem;
 
   @include respond($bp-sm) {
-    flex-direction: column;
-    margin-top: 1.25rem;
+    flex-direction: column-reverse;
   }
 }
 
 .exitCta {
-  font-size: 1.2rem;
-  padding: 0.65rem 0.75rem;
-  width: 175px;
-  border-radius: var(--mid-radius);
-  cursor: pointer;
-  color: var(--text-main);
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
   border: 1px solid var(--light-border);
-  transition: all 0.1s linear;
+
+  cursor: pointer;
   box-shadow: $sm-dark-shadow;
+
+  transition: transform 120ms ease, border-color 120ms ease,
+    background 120ms ease;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
 
   @include respond($bp-sm) {
     width: 100%;
-    font-size: 1.05rem;
-    border-radius: 14px;
-    padding: 0.5rem;
   }
+}
 
-  &.delete {
-    background-color: var(--error-red-dark);
-    font-weight: 800;
+.cancel {
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-main);
 
-    &:hover {
-      background-color: var(--error-red);
-    }
-
-    @include respond($bp-sm) {
-      &:hover {
-        background-color: var(--error-red-dark);
-      }
-      &:active {
-        background-color: var(--error-red);
-      }
-    }
+  &:hover {
+    border-color: rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
   }
+}
 
-  &.cancel {
-    background-color: var(--cyan-soft);
+.delete {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: var(--text-main);
 
-    &:hover {
-      background-color: var(--cyan-accent);
-    }
-
-    @include respond($bp-sm) {
-      &:hover {
-        background-color: var(--cyan-soft);
-      }
-      &:active {
-        background-color: var(--cyan-accent);
-      }
-    }
+  &:hover {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: rgba(239, 68, 68, 0.55);
   }
 }

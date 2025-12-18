@@ -2,138 +2,129 @@
 @import "../../../../styles/variables.module.scss";
 
 .resultTxt {
-  font-size: 2rem;
   color: var(--text-secondary);
   text-align: center;
-  margin-bottom: 1rem;
+  margin: 0.35rem auto 0;
+
+  font-size: 1.2rem;
+  line-height: 1.45;
+  width: min(760px, 100%);
 
   @include respond($bp-md) {
-    font-size: 1.6rem;
+    font-size: 1.1rem;
   }
 
   @include respond($bp-sm) {
-    font-size: 1.25rem;
-    margin-bottom: 0.75rem;
+    font-size: 1rem;
   }
 }
 
 .contentWrapper {
-  background-color: var(--first-layer);
-  border-radius: var(--content-radius);
-  padding: 2rem 2.5rem;
+  width: 100%;
+  max-width: 980px;
+
+  background: var(--first-layer);
+  backdrop-filter: blur(10px);
+
+  border: 1px solid var(--light-border);
+  border-radius: var(--mid-radius);
+  box-shadow: $dark-shadow;
+
+  padding: 1.6rem 1.8rem;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 2.5rem;
-  box-shadow: 0px 1px 10px rgba(darkgray, 0.5);
-  align-items: center;
-
-  /* ✅ don’t shrink weirdly */
-  width: 100%;
-  max-width: 900px;
+  gap: 1.5rem;
 
   @include respond($bp-md) {
-    padding: 1.5rem 1.5rem;
-    gap: 2rem;
+    padding: 1.25rem 1.25rem;
+    gap: 1.25rem;
   }
 
   @include respond($bp-sm) {
-    padding: 1.1rem 1rem;
-    gap: 1.5rem;
-    border-radius: var(--mid-radius);
+    padding: 1.05rem 0.95rem;
+    border-radius: 18px;
+    gap: 1.05rem;
   }
 }
 
 .resultsWrapper {
-  display: flex;
-  align-items: center;
-  gap: 2rem;
   width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.5rem;
+  align-items: center;
 
   @include respond($bp-md) {
-    gap: 1.5rem;
+    gap: 1.15rem;
   }
 
   @include respond($bp-sm) {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1.25rem;
+    grid-template-columns: 1fr;
+    gap: 1rem;
   }
 }
 
 .infoTitle {
-  font-size: 1.5rem;
-  color: var(--text-secondary);
-  margin-bottom: 1rem;
-  font-weight: bold;
-
-  @include respond($bp-md) {
-    font-size: 1.25rem;
-  }
+  margin: 0 0 0.75rem;
+  color: var(--text-main);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  font-size: 1.15rem;
 
   @include respond($bp-sm) {
-    font-size: 1.1rem;
     text-align: center;
-    margin-bottom: 0.75rem;
+    font-size: 1.05rem;
+    margin-bottom: 0.65rem;
   }
 }
 
 .infoTxtsWrapper {
-  display: flex;
-  gap: 2rem;
-
-  @include respond($bp-md) {
-    gap: 1rem;
-  }
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
 
   @include respond($bp-sm) {
-    flex-direction: column;
-    gap: 0.75rem;
+    grid-template-columns: 1fr;
   }
 }
 
 .infoTxtWrapper {
-  background-color: var(--sec-layer);
-  border-radius: var(--mid-radius);
-  padding: 1rem 1.5rem;
-  min-width: 220px;
-
-  @include respond($bp-md) {
-    padding: 0.85rem 1rem;
-    min-width: 0;
-    flex: 1;
-  }
+  background: var(--sec-layer);
+  border: 1px solid var(--light-border);
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+  min-width: 0;
 
   @include respond($bp-sm) {
-    width: 100%;
+    padding: 0.85rem 0.9rem;
     text-align: center;
   }
 }
 
 .infoTxt {
+  margin: 0;
   color: var(--text-secondary);
-  font-size: 1.5rem;
-
-  @include respond($bp-md) {
-    font-size: 1.2rem;
-  }
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 
   @include respond($bp-sm) {
-    font-size: 1.05rem;
+    font-size: 0.92rem;
   }
 }
 
 .infoValue {
-  margin-top: 0.6rem;
-  font-size: 2rem;
-  font-weight: bold;
+  margin: 0.45rem 0 0;
   color: var(--text-main);
+  font-size: 1.55rem;
+  font-weight: 950;
+  letter-spacing: -0.02em;
 
   @include respond($bp-md) {
-    font-size: 1.6rem;
+    font-size: 1.45rem;
   }
 
   @include respond($bp-sm) {
-    font-size: 1.35rem;
+    font-size: 1.3rem;
   }
 }

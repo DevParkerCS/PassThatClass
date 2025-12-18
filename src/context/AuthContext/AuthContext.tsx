@@ -215,6 +215,31 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     }
   };
 
+  const deleteAccount = async () => {
+    const {
+      data: { session },
+      error: sessionErr,
+    } = await supabase.auth.getSession();
+
+    if (sessionErr) throw new Error("ERROR_GETTING_SESSION");
+    if (!session) throw new Error("NOT_SIGNED_IN");
+
+    try {
+      await axios.delete(`${process.env.REACT_APP_BACKEND_API}/user/account`, {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+
+      // clean up local auth state
+      await handleLogout();
+    } catch (e) {
+      const err = e as AxiosError<any>;
+      const status = err.response?.status;
+
+      if (status === 401) throw new Error("NOT_SIGNED_IN");
+      throw new Error("ERROR_DELETING_ACCOUNT");
+    }
+  };
+
   useEffect(() => {
     (async () => {
       const { data } = await supabase.auth.getSession();
@@ -227,10 +252,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       const uid = initial?.user?.id ?? null;
       lastUserId.current = uid;
 
-      // ✅ If we have a session and we're NOT in recovery, stay loading until profile loads
       if (initial && !recoveryLater) {
         setLoading(true); // keep spinner up
-        // profile will load via the useEffect above and will setLoading(false)
         return;
       }
 
@@ -255,24 +278,26 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
       setSession(newSession);
 
-      const urlType = getAuthLinkType();
       const recoveryNow =
-        event === "PASSWORD_RECOVERY" || urlType === "recovery";
+        event === "PASSWORD_RECOVERY" || getAuthLinkType() === "recovery";
+
+      // recoveryLater = “we previously set a flag, and this session matches it”
       const recoveryLater =
-        event === "INITIAL_SESSION" && !!newSession && hasValidRecoveryFlag();
+        !!newSession &&
+        (event === "INITIAL_SESSION" ||
+          event === "SIGNED_IN" ||
+          event === "TOKEN_REFRESHED") &&
+        hasValidRecoveryFlag();
 
       const isRecovery = (!!newSession && recoveryNow) || recoveryLater;
 
       if (isRecovery) {
         if (recoveryNow) setRecoveryFlag();
         setAllowPasswordChange(true);
-
-        // Don’t load profile during recovery
-        loadedProfile.current = true;
+        loadedProfile.current = false;
         setProfile(null);
-
         clearUrlHash();
-        setLoading(false); // show recovery UI, not spinner
+        setLoading(false);
         return;
       }
 
@@ -319,6 +344,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     setAuthError,
     createStripeCheckout,
     createStripePortal,
+    deleteAccount,
   });
 
   return (

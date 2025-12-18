@@ -87,15 +87,21 @@ export const Dashboard = () => {
   const authLoading = auth.authMode === "loading";
   const authReady = !authLoading && auth.authMode === "authed";
 
-  const showLoading = authLoading || (authReady && classesLoading);
-  const showError = authReady && !classesLoading && !!classesError;
+  const profileReady = authReady && !!auth.profile;
+
+  const showLoading =
+    authLoading || (authReady && (!auth.profile || classesLoading));
+
+  const showError = profileReady && !classesLoading && !!classesError;
+
   const showEmpty =
-    authReady && !classesLoading && !classesError && classes.length === 0;
+    profileReady && !classesLoading && !classesError && classes.length === 0;
+
   const showList =
-    authReady && !classesLoading && !classesError && classes.length > 0;
-  const cantAdd =
-    !!auth.profile?.plan.class_limit &&
-    classes.length >= auth.profile.plan.class_limit;
+    profileReady && !classesLoading && !classesError && classes.length > 0;
+
+  const classLimit = auth.profile?.plan?.class_limit ?? null;
+  const cantAdd = !!classLimit && classes.length >= classLimit;
 
   useEffect(() => {
     if (isModalOpen) {

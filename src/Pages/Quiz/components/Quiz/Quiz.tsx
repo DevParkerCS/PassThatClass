@@ -1,12 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+
 import { QuizStatusBar } from "./components/QuizStatusBar/QuizStatusBar";
 import { QuizQuestion } from "./components/QuizQuestion/QuizQuestion";
 import { QuizButtons } from "./components/QuizButtons/QuizButtons";
+
 import styles from "./Quiz.module.scss";
 import { QuizMode } from "../../QuizContent";
 import { QuizQuestionType } from "../../../../context/DataContext/types";
 import { Spinner } from "../../../../components/Spinner/Spinner";
-import { useSearchParams } from "react-router-dom";
 import { useContentContext } from "../../../../context/DataContext/ContentContext";
 
 type QuizProps = {
@@ -18,11 +20,6 @@ type QuizProps = {
   quizId: string;
   startTime: React.RefObject<number>;
   setTimeSeconds: React.Dispatch<React.SetStateAction<number>>;
-};
-
-type Params = {
-  mode: string;
-  attemptIndex: number;
 };
 
 export const Quiz = ({
@@ -39,57 +36,105 @@ export const Quiz = ({
   const [canGoNext, setCanGoNext] = useState(false);
   const [incorrectIndexes, setIncorrectIndexes] = useState<number[]>([]);
   const [guessedIndexes, setGuessedIndexes] = useState<number[]>([]);
-  const questionsRef = useRef<HTMLDivElement>(null);
   const [questionsHeight, setQuestionsHeight] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
-  const [searchParams, setSearchParams] = useSearchParams();
+
+  // ✅ tracks breakpoint (so it updates if user resizes)
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 578);
+
+  // ✅ measure THIS inner element, not the flex-stretched wrapper
+  const questionsSizerRef = useRef<HTMLDivElement>(null);
+
+  const [searchParams] = useSearchParams();
   const contentCtx = useContentContext();
+
+  const measureQuestionsHeight = () => {
+    const el = questionsSizerRef.current;
+    if (!el) return;
+
+    // getBoundingClientRect is fine here since this element won't be flex-stretched
+    const next = Math.round(el.getBoundingClientRect().height);
+    setQuestionsHeight(next);
+  };
 
   useEffect(() => {
     const queryMode = searchParams.get("mode");
     const queryIndex = searchParams.get("attemptIndex");
-
     if (!queryMode || !queryIndex) return;
 
+    const loadReviewData = async (attemptIndex: string) => {
+      setLoading(true);
+      try {
+        const attempts = await contentCtx.getPastAttempts(quizId);
+        const index = parseInt(attemptIndex, 10);
+        const attempt = attempts[index];
+
+        setNumCorrect(attempt.num_correct);
+        setIncorrectIndexes(attempt.incorrect_indexes);
+        setTimeSeconds(attempt.seconds);
+        setGuessedIndexes(attempt.guessed_indexes);
+
+        setMode("reviewing");
+      } catch (e) {
+        console.log("error");
+      } finally {
+        setLoading(false);
+      }
+    };
+
     loadReviewData(queryIndex);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (mode === "answering") {
       setGuessedIndexes([]);
+      setIncorrectIndexes([]);
+      setQIndex(0);
     }
   }, [mode]);
 
-  const loadReviewData = async (queryIndex: string) => {
-    setLoading(true);
-    try {
-      const attempts = await contentCtx.getPastAttempts(quizId);
-      const index = parseInt(queryIndex);
-      const attempt = attempts[index];
-      setNumCorrect(attempt.num_correct);
-      setIncorrectIndexes(attempt.incorrect_indexes);
-      setTimeSeconds(attempt.seconds);
-      setGuessedIndexes(attempt.guessed_indexes);
-      setMode("reviewing");
-      setLoading(false);
-    } catch (e) {
-      console.log("error");
-      setLoading(false);
-    }
-  };
-
+  // ✅ re-measure right after render (before paint)
   useLayoutEffect(() => {
-    if (questionsRef.current) {
-      setQuestionsHeight(questionsRef.current.clientHeight);
+    if (loading) return;
+    if (isMobile) return;
+    measureQuestionsHeight();
+  }, [loading, isMobile, mode, qIndex, questions.length]);
+
+  // ✅ observe size changes (shrinks + grows)
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 578);
+      measureQuestionsHeight();
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    const el = questionsSizerRef.current;
+    if (!el) {
+      return () => window.removeEventListener("resize", handleResize);
     }
-  }, [questions.length, mode, qIndex]);
+
+    const ro = new ResizeObserver(() => {
+      measureQuestionsHeight();
+    });
+
+    ro.observe(el);
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
 
   return (
     <div className={styles.quizWrapper}>
       {loading ? (
-        <Spinner size="l" />
+        <div className={styles.loadingWrap}>
+          <Spinner size="l" />
+        </div>
       ) : (
-        <div>
+        <div className={styles.quizInner}>
           <QuizStatusBar qIndex={qIndex} questions={questions} />
 
           <div
@@ -100,21 +145,35 @@ export const Quiz = ({
             {mode === "reviewing" && (
               <div
                 className={styles.incorrectWrapper}
-                style={{
-                  maxHeight:
-                    window.innerWidth <= 578
-                      ? undefined
-                      : questionsHeight ?? undefined,
-                }}
+                style={
+                  isMobile
+                    ? undefined
+                    : {
+                        // ✅ prevent “sidebar decides height” on first load
+                        height: questionsHeight ?? 0,
+                        // optional safety: avoids a flash if something delays measurement
+                        visibility:
+                          questionsHeight === null ? "hidden" : "visible",
+                      }
+                }
               >
-                <p className={styles.incorrectTitle}>Incorrect Questions</p>
+                <div className={styles.incorrectHeader}>
+                  <p className={styles.incorrectTitle}>Incorrect Questions</p>
+                  <p className={styles.incorrectSub}>
+                    Jump to a missed question.
+                  </p>
+                </div>
 
                 <div className={styles.incorrectItems}>
                   {incorrectIndexes.map((w) => (
                     <div
                       key={w}
-                      className={styles.incorrectItem}
+                      className={`${styles.incorrectItem} ${
+                        qIndex === w ? styles.incorrectItemActive : ""
+                      }`}
                       onClick={() => setQIndex(w)}
+                      role="button"
+                      tabIndex={0}
                     >
                       <p>Question {w + 1}</p>
                     </div>
@@ -123,21 +182,24 @@ export const Quiz = ({
               </div>
             )}
 
-            <div className={styles.questionsWrapper} ref={questionsRef}>
-              {questions.map((q, i) => (
-                <QuizQuestion
-                  key={q.id}
-                  question={q}
-                  index={i}
-                  qIndex={qIndex}
-                  setCanGoNext={setCanGoNext}
-                  mode={mode}
-                  setNumCorrect={setNumCorrect}
-                  setIncorrectIndexes={setIncorrectIndexes}
-                  setGuessedIndexes={setGuessedIndexes}
-                  guessedIndexes={guessedIndexes}
-                />
-              ))}
+            <div className={styles.questionsWrapper}>
+              {/* ✅ this is what we measure */}
+              <div ref={questionsSizerRef}>
+                {questions.map((q, i) => (
+                  <QuizQuestion
+                    key={q.id}
+                    question={q}
+                    index={i}
+                    qIndex={qIndex}
+                    setCanGoNext={setCanGoNext}
+                    mode={mode}
+                    setNumCorrect={setNumCorrect}
+                    setIncorrectIndexes={setIncorrectIndexes}
+                    setGuessedIndexes={setGuessedIndexes}
+                    guessedIndexes={guessedIndexes}
+                  />
+                ))}
+              </div>
             </div>
           </div>
 

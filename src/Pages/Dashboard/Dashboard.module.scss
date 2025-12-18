@@ -1,21 +1,82 @@
-@use "../../styles/mixins.scss" as mixins;
+@use "../../styles/mixins.scss" as *;
 @import "../../styles/variables.module.scss";
 
-.dashboardTitle {
-  font-size: 3rem;
-  color: var(--text-main);
-  text-align: center;
-  margin-top: 2rem;
+.pageWrapper {
+  width: min(var(--app-width), 1100px);
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+
+  @include respond($bp-md) {
+    padding: 1.5rem 1rem 2.5rem;
+  }
+
+  @include respond($bp-sm) {
+    padding: 1.25rem 0.9rem 2.25rem;
+  }
 }
 
-.searchWrapper {
-  width: 600px;
+.dashboardTitle {
+  margin: 0.25rem 0 1rem;
+  text-align: center;
+  color: var(--text-main);
+  font-size: 2.35rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+
+  @include respond($bp-sm) {
+    font-size: 2rem;
+  }
+}
+
+.headingWrapper {
   margin: 0 auto;
-  margin-top: 2rem;
+  width: 100%;
+  padding: 0.75rem 0 1.25rem;
+  border-bottom: 1px solid var(--light-border);
+
+  .heading {
+    margin: 0;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    font-weight: 750;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    opacity: 0.9;
+  }
+}
+
+/* (Optional) If you re-enable SearchBar later */
+.searchWrapper {
+  width: min(680px, 100%);
+  margin: 1.25rem auto 0;
+}
+
+.classesWrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.25rem;
+}
+
+.classesSizeWrapper {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+
+  @include respond($bp-lg) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include respond($bp-md) {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
 }
 
 .cardWrapper {
-  width: calc(100% / 3 - 1rem);
+  width: 100%;
+  min-width: 0;
 
   &.classCard {
     order: 1;
@@ -24,187 +85,217 @@
   &.addCard {
     order: 2;
   }
-
-  .editWrapper {
-    cursor: pointer;
-    border: 1px solid var(--highlight-border);
-    border-radius: 100%;
-    padding: 0.5rem;
-
-    &:hover {
-      border-color: var(--cyan-accent);
-
-      .editBtn {
-        color: var(--cyan-accent);
-      }
-    }
-  }
-
-  .editBtn {
-    font-size: 1.1rem;
-    color: var(--text-main);
-  }
 }
 
+/* Card */
 .classWrapper {
-  padding: 1.5rem 1rem;
-  padding-right: 2rem;
-  background-color: var(--first-layer);
-  border-radius: var(--mid-radius);
-  border: 1px solid var(--light-border);
-  box-shadow: $dark-shadow;
-  cursor: pointer;
-  transition: all 0.1s linear;
   width: 100%;
   height: 100%;
+  min-height: 86px;
+
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+
+  padding: 1.05rem 1.1rem;
+
+  background: var(--first-layer);
+  border: 1px solid var(--light-border);
+  border-radius: var(--mid-radius);
+
+  box-shadow: $dark-shadow;
+  cursor: pointer;
+
+  transition: transform 120ms ease, border-color 120ms ease,
+    background 120ms ease, box-shadow 120ms ease;
 
   &:hover {
-    background-color: var(--sec-layer);
+    transform: translateY(-1px);
+    background: var(--sec-layer);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cyan-soft);
+    outline-offset: 3px;
+  }
+
+  @include respond($bp-md) {
+    padding: 1rem;
+    min-height: 82px;
   }
 }
 
 .classTxtWrapper {
   display: flex;
-  gap: 0.5rem;
   align-items: center;
+  gap: 0.75rem;
+  min-width: 0; // for ellipsis
 
   &.addClassBtn {
     justify-content: center;
   }
 
   .classIcon {
+    flex: 0 0 auto;
     color: var(--cyan-soft);
-    font-size: 2rem;
+    font-size: 1.55rem;
+    filter: drop-shadow(0 2px 10px rgba(34, 211, 238, 0.1));
   }
 
   .className {
-    font-size: 1.75rem;
-    color: white;
+    margin: 0;
+    color: var(--text-main);
+    font-size: 1.1rem;
+    font-weight: 850;
+    letter-spacing: -0.01em;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  @include respond($bp-lg) {
+    .classIcon {
+      font-size: 1.45rem;
+    }
+  }
+
+  @include respond($bp-sm) {
+    .className {
+      font-size: 1.05rem;
+    }
   }
 }
 
-.classesWrapper {
-  display: flex;
-  justify-content: center;
-}
+/* Edit (ellipsis) */
+.editWrapper {
+  flex: 0 0 auto;
+  cursor: pointer;
 
-.classesSizeWrapper {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-  width: var(--app-width);
-  flex-wrap: wrap;
-  margin-top: 1rem;
-}
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
 
-.headingWrapper {
-  margin: 0 auto;
-  margin-top: 1.5rem;
-  width: var(--app-width);
-  border-bottom: 1px solid var(--light-border);
-  padding-bottom: 1.5rem;
+  border: 1px solid var(--light-border);
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 999px;
 
-  .heading {
-    font-size: 2rem;
-    color: var(--text-secondary);
-    text-align: center;
+  transition: transform 120ms ease, border-color 120ms ease,
+    background 120ms ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    border-color: rgba(34, 211, 238, 0.35);
+    background: rgba(34, 211, 238, 0.08);
+
+    .editBtn {
+      color: var(--cyan-accent);
+    }
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cyan-soft);
+    outline-offset: 2px;
   }
 }
 
+.editBtn {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+}
+
+/* Empty / loading / error */
 .emptyWrapper {
-  margin-top: 0.5rem;
+  margin-top: 1.25rem;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 0.35rem;
+  text-align: center;
 
   .emptyTxt {
-    font-size: 1.25rem;
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 850;
     color: var(--text-main);
-    text-align: center;
+    letter-spacing: -0.01em;
   }
 
   .secTxt {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 650;
     color: var(--text-secondary);
+    line-height: 1.45;
+    opacity: 0.95;
+  }
+
+  @include respond($bp-sm) {
+    .emptyTxt {
+      font-size: 1.05rem;
+    }
+    .secTxt {
+      font-size: 0.95rem;
+    }
   }
 }
 
 .retryBtn {
-  font-size: 1.25rem;
-  background-color: var(--cyan-soft);
-  border: 1px solid var(--light-border);
-  color: var(--text-main);
-  padding: 0.5rem;
-  width: 200px;
-  margin: 0 auto;
-  margin-top: 1rem;
-  cursor: pointer;
+  margin-top: 0.85rem;
+  width: min(260px, 100%);
+
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+
+  padding: 0.85rem 1rem;
   border-radius: var(--mid-radius);
-  transition: all 0.1s linear;
+
+  background: var(--cyan-soft);
+  color: var(--text-main);
+  border: 1px solid var(--light-border);
+  box-shadow: $sm-dark-shadow;
+
+  cursor: pointer;
+  transition: transform 120ms ease, background 120ms ease,
+    border-color 120ms ease;
 
   &:hover {
-    background-color: var(--cyan-accent);
+    transform: translateY(-1px);
+    background: var(--cyan-accent);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cyan-soft);
+    outline-offset: 3px;
   }
 }
 
-@media (max-width: 1024px) {
+/* If you still rely on card order changes at small sizes */
+@include respond($bp-md) {
   .cardWrapper {
-    width: calc(100% / 2 - 1rem);
-  }
-
-  .classWrapper {
-    padding: 1.5rem 1rem;
-  }
-
-  .classTxtWrapper {
-    .classIcon {
-      font-size: 1.5rem;
-    }
-
-    .className {
-      font-size: 1.3rem;
-    }
-  }
-}
-
-@media (max-width: 768px) {
-  .cardWrapper {
-    width: calc(100% - 1rem);
-
     &.classCard {
       order: 2;
     }
-
     &.addCard {
       order: 1;
-    }
-  }
-
-  .classWrapper {
-    padding: 1.5rem 1rem;
-  }
-
-  .classTxtWrapper {
-    .classIcon {
-      font-size: 1.5rem;
-    }
-
-    .className {
-      font-size: 1.5rem;
-    }
-  }
-}
-
-@media (max-width: 578px) {
-  .dashboardTitle {
-    font-size: 2.5rem;
-  }
-
-  .headingWrapper {
-    .heading {
-      font-size: 1.75rem;
     }
   }
 }

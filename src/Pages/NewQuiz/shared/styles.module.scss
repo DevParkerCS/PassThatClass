@@ -1,44 +1,55 @@
 @use "../../../styles/mixins.scss" as *;
 
-.inputLabel {
-  font-size: 1.5rem;
-  color: var(--text-secondary);
-  width: fit-content;
-  line-height: 1.2;
-
-  @include respond($bp-md) {
-    font-size: 1.25rem;
-  }
-
-  @include respond($bp-sm) {
-    font-size: 1.1rem;
-  }
-}
-
 .inputWrapper {
   display: flex;
   flex-direction: column;
-  width: 50%;
-  margin-top: 0.5rem;
+  gap: 0.35rem;
+  width: min(520px, 100%);
+  margin-top: 0.65rem;
   min-width: 0;
 
   @include respond($bp-md) {
-    width: 70%;
+    margin-top: 0.55rem;
   }
 
   @include respond($bp-sm) {
-    width: 100%;
+    margin-top: 0.5rem;
+    gap: 0.3rem;
+  }
+}
+
+.inputLabel {
+  margin: 0;
+  width: fit-content;
+
+  color: var(--text-main);
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+
+  @include respond($bp-md) {
+    font-size: 1rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 0.95rem;
   }
 }
 
 .inputNote {
-  color: var(--text-muted);
-  line-height: 1.2;
-  font-size: 1rem;
-  margin-top: 0.25rem;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.35;
+  opacity: 0.92;
+
+  /* subtle “helper pill” feel without being loud */
+  padding-left: 0.1rem;
 
   @include respond($bp-md) {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
   }
 
   @include respond($bp-sm) {

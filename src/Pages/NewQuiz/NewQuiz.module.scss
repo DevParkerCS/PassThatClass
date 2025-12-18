@@ -1,9 +1,10 @@
-@import "../../styles/mixins.scss";
+@use "../../styles/mixins.scss" as *;
+@import "../../styles/variables.module.scss";
 
 .contentWrapper {
   width: min(var(--app-width), 92vw);
   margin: 0 auto;
-  margin-top: 2rem;
+  margin-top: 1rem;
 
   @include respond($bp-md) {
     margin-top: 1.5rem;
@@ -16,40 +17,90 @@
   }
 }
 
-.title {
-  color: var(--text-main);
-  font-size: 3rem;
-  pointer-events: none;
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
   margin: 0.75rem 0 1rem;
-  line-height: 1.1;
 
   @include respond($bp-md) {
-    font-size: 2.3rem;
     margin: 0.6rem 0 0.85rem;
   }
 
   @include respond($bp-sm) {
-    font-size: 1.75rem;
     margin: 0.55rem 0 0.75rem;
   }
 }
 
-.infoWrapper {
-  position: relative;
-  background-color: var(--first-layer);
-  border-radius: var(--mid-radius);
-  border: 1px solid transparent;
-  transition: border-color 0.25s linear;
-  overflow: hidden;
+.title {
+  margin: 0;
+  color: var(--text-main);
+  font-size: 2.6rem;
+  font-weight: 950;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
 
-  /* keeps the form from touching edges on small screens */
-  padding: 0.25rem 0;
+  @include respond($bp-md) {
+    font-size: 2.15rem;
+  }
 
   @include respond($bp-sm) {
+    font-size: 1.7rem;
+  }
+}
+
+.subTitle {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  line-height: 1.45;
+  font-weight: 650;
+  max-width: 70ch;
+
+  @include respond($bp-sm) {
+    font-size: 0.98rem;
+  }
+}
+
+.card {
+  position: relative;
+  background: var(--first-layer);
+  border-radius: var(--mid-radius);
+  border: 1px solid var(--light-border);
+  box-shadow: $dark-shadow;
+  overflow: hidden;
+
+  /* padding inside the card so Inputs never touches edges */
+  padding: 1.1rem 1.1rem 1.2rem;
+  padding-bottom: 0rem;
+
+  transition: border-color 160ms ease, transform 160ms ease, opacity 160ms ease;
+
+  @include respond($bp-md) {
+    padding: 1rem;
+  }
+
+  @include respond($bp-sm) {
+    padding: 0.9rem;
     border-radius: 18px;
   }
 
   &.error {
-    border-color: var(--error-red);
+    border-color: rgba(239, 68, 68, 0.55);
+  }
+
+  &.loading {
+    pointer-events: none;
+    opacity: 0.92;
+  }
+}
+
+.spinnerWrap {
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+
+  @include respond($bp-sm) {
+    min-height: 180px;
   }
 }

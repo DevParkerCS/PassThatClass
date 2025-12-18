@@ -1,14 +1,12 @@
-import { createSearchParams, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import styles from "./ContentItem.module.scss";
-import { Dispatch, SetStateAction, useState } from "react";
+import { Dispatch, SetStateAction } from "react";
 import { ContentMeta } from "../../../../../../context/DataContext/types";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPenToSquare, faTrash } from "@fortawesome/free-solid-svg-icons";
-import { useContentContext } from "../../../../../../context/DataContext/ContentContext";
+import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useClassesContext } from "../../../../../../context/DataContext/ClassesContext";
 import { ActiveModal } from "../../Content";
 import { formatRelativeTime } from "../../../../../../utils/DateUtils";
-import { formatTime } from "../../../../../Quiz/components/Results/Results";
 
 type ContentItemProps = {
   content: ContentMeta;
@@ -18,27 +16,12 @@ type ContentItemProps = {
 };
 
 export function formatEstimatedWait(seconds: number): string {
-  if (seconds < 8) {
-    return "Estimated wait: a few seconds";
-  }
-
-  if (seconds < 15) {
-    return "Estimated wait: about 10 seconds";
-  }
-
-  if (seconds < 25) {
-    return "Estimated wait: about 20 seconds";
-  }
-
-  if (seconds < 45) {
-    return "Estimated wait: about 30–40 seconds";
-  }
-
-  if (seconds < 70) {
-    return "Estimated wait: about 1 minute";
-  }
-
-  return "Estimated wait: over 1 minute";
+  if (seconds < 8) return "A few seconds";
+  if (seconds < 15) return "About 10 seconds";
+  if (seconds < 25) return "About 20 seconds";
+  if (seconds < 45) return "About 30–40 seconds";
+  if (seconds < 70) return "About 1 minute";
+  return "Over 1 minute";
 }
 
 export const estimateQuizSeconds = (numQuestions: number) => {
@@ -55,69 +38,93 @@ export const ContentItem = ({
   const nav = useNavigate();
   const classesCtx = useClassesContext();
 
-  const handleClick = () => {
-    if (content.status === "ready") {
-      setSelectedInfo(content);
-      setActiveModal("content");
-    } else if (content.status === "error") {
-      const curClass = classesCtx.classesById[classId];
-      nav(`/quiz/${curClass.name}/${curClass.id}/new?quizId=${content.id}&`);
-    }
-  };
-
-  const handleErrorDel = (e: React.MouseEvent<SVGSVGElement, MouseEvent>) => {
-    e.stopPropagation();
-    setSelectedInfo(content);
-    setActiveModal("delete");
-  };
-
   const isGenerating = content.status === "generating";
   const isError = content.status === "error";
 
   const statusText =
     content.status === "ready"
-      ? formatRelativeTime(content.last_used_at)
+      ? `Last studied ${formatRelativeTime(content.last_used_at)}`
       : content.status === "generating"
-      ? formatEstimatedWait(estimateQuizSeconds(content.num_items))
-      : "Click to Retry";
+      ? `${formatEstimatedWait(estimateQuizSeconds(content.num_items))}`
+      : "Click to retry";
 
-  const className = [
+  const typeLabel = content.type === "quiz" ? "Quiz" : "Flashcards";
+
+  const handleClick = () => {
+    if (isGenerating) return;
+
+    if (content.status === "ready") {
+      setSelectedInfo(content);
+      setActiveModal("content");
+      return;
+    }
+
+    if (content.status === "error") {
+      const curClass = classesCtx.classesById[classId];
+      nav(`/quiz/${curClass.name}/${curClass.id}/new?quizId=${content.id}&`);
+    }
+  };
+
+  const handleErrorDel = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSelectedInfo(content);
+    setActiveModal("delete");
+  };
+
+  const cardClass = [
     styles.contentItem,
-    isGenerating && styles.generating,
-    isError && styles.error,
+    isGenerating ? styles.generating : "",
+    isError ? styles.error : "",
   ]
     .filter(Boolean)
     .join(" ");
 
-  const handleCardClick = isGenerating ? undefined : handleClick;
-  const typeLabel = content.type === "quiz" ? "QUIZ" : "CARD";
-
   return (
-    <div className={className} onClick={handleCardClick}>
-      <div className={styles.contentFlex}>
+    <div
+      className={cardClass}
+      onClick={handleClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") handleClick();
+      }}
+      aria-disabled={isGenerating}
+    >
+      <div className={styles.topRow}>
         <div className={styles.itemLabel}>{typeLabel}</div>
-        <p className={styles.itemName}>{content.title}</p>
+
         {isError && (
-          <FontAwesomeIcon
-            className={styles.errDelBtn}
+          <button
+            type="button"
+            className={styles.iconBtn}
             onClick={handleErrorDel}
-            icon={faTrash}
-          />
+            aria-label="Delete failed item"
+          >
+            <FontAwesomeIcon className={styles.errIcon} icon={faTrash} />
+          </button>
         )}
       </div>
-      <div>
-        <p className={styles.itemInfoTxt}>
-          <span>{content.num_items} Questions</span> &bull;{" "}
-          <span className={styles.status}>{statusText}</span>
-        </p>
+
+      <p className={styles.itemName} title={content.title}>
+        {content.title}
+      </p>
+
+      <div className={styles.metaRow}>
+        <span className={styles.metaPill}>
+          {content.num_items} {content.type === "quiz" ? "Questions" : "Cards"}
+        </span>
+        <span className={styles.dot}>•</span>
+        <span
+          className={`${styles.status} ${isError ? styles.statusError : ""}`}
+        >
+          {statusText}
+        </span>
       </div>
     </div>
   );
 };
 
-type EmptyItemProps = {
-  classId: string;
-};
+type EmptyItemProps = { classId: string };
 
 export const EmptyItem = ({ classId }: EmptyItemProps) => {
   const nav = useNavigate();
@@ -126,13 +133,20 @@ export const EmptyItem = ({ classId }: EmptyItemProps) => {
   return (
     <div
       className={`${styles.contentItem} ${styles.emptyItem}`}
+      role="button"
+      tabIndex={0}
       onClick={() =>
         nav(`/quiz/${classesCtx.classesById[classId].name}/${classId}/new`)
       }
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ")
+          nav(`/quiz/${classesCtx.classesById[classId].name}/${classId}/new`);
+      }}
     >
+      <div className={styles.emptyIcon}>＋</div>
       <p className={styles.itemName}>No quizzes yet</p>
-      <p className={styles.itemInfoTxt}>
-        Create your first quiz from your notes or images.
+      <p className={styles.emptySub}>
+        Create your first quiz from notes or images.
       </p>
     </div>
   );

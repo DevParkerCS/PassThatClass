@@ -77,11 +77,8 @@ export const Content = ({ classId }: ContentProps) => {
   }, [filter, content.contentById, classId]);
 
   return (
-    <div
-      className={`${styles.contentWrapper} ${
-        activeModal && styles.modalActive
-      }`}
-    >
+    <div className={styles.contentWrapper}>
+      {/* Modals FIRST (sibling of blurred content) */}
       {activeModal === "content" && selectedInfo && (
         <ContentModal
           classId={classId}
@@ -117,34 +114,43 @@ export const Content = ({ classId }: ContentProps) => {
         />
       )}
 
-      <div style={{ width: "100%" }}>
-        <div className={styles.contentTxtWrapper}>
-          <div>
-            <p className={styles.classTitle}>
-              {classesCtx.classesById[classId]?.name}
-            </p>
-            <p className={styles.contentTitle}>
-              {filtered.length} {filtered.length !== 1 ? "Quizzes" : "Quiz"}
-            </p>
+      {/* Blurred page content SECOND */}
+      <div
+        className={`${styles.pageContent} ${
+          activeModal ? styles.pageBlur : ""
+        }`}
+      >
+        <div style={{ width: "100%" }}>
+          <div className={styles.contentTxtWrapper}>
+            <div>
+              <p className={styles.classTitle}>
+                {classesCtx.classesById[classId]?.name}
+              </p>
+              <p className={styles.contentTitle}>
+                {filtered.length} {filtered.length !== 1 ? "Quizzes" : "Quiz"}
+              </p>
+            </div>
+
+            <Ctas classId={classId} />
           </div>
 
-          <Ctas classId={classId} />
-        </div>
-
-        {filtered.length === 0 && <EmptyItem classId={classId} />}
-
-        <div className={styles.itemsOuter}>
-          <div className={styles.itemsWrapper}>
-            {filtered.map((q, i) => (
-              <ContentItem
-                content={q}
-                setActiveModal={setActiveModal}
-                setSelectedInfo={setSelectedInfo}
-                key={i}
-                classId={classId}
-              />
-            ))}
-          </div>
+          {filtered.length === 0 ? (
+            <EmptyItem classId={classId} />
+          ) : (
+            <div className={styles.itemsOuter}>
+              <div className={styles.itemsWrapper}>
+                {filtered.map((q, i) => (
+                  <ContentItem
+                    content={q}
+                    setActiveModal={setActiveModal}
+                    setSelectedInfo={setSelectedInfo}
+                    key={i}
+                    classId={classId}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

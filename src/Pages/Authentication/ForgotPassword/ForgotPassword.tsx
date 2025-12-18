@@ -1,58 +1,70 @@
-import { useEffect, useState } from "react";
-import { Nav } from "../../../components/Nav/Nav";
-import { Input } from "../Authentication";
-import styles from "../Authentication.module.scss";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+
+import styles from "../Authentication.module.scss";
 import { useAuthContext } from "../../../context/AuthContext/AuthContext";
+import { Input } from "../Authentication";
 
 export const ForgotPassword = () => {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
+
   const auth = useAuthContext();
   const nav = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    auth.sendReset(email);
-    setSent(true);
+    try {
+      await auth.sendReset(email);
+      setSent(true);
+    } catch (e) {
+      // keep UI calm; auth context likely handles errors elsewhere
+      setSent(true);
+    }
   };
 
   return (
-    <div>
-      <div className={styles.authWrapper}>
-        <div className={styles.titleWrapper}>
-          <p className={styles.authTitle}>Forgot Password?</p>
+    <div className={styles.page}>
+      <div className={styles.authCard}>
+        <div className={styles.header}>
+          <h1 className={styles.title}>Reset your password</h1>
+
           {sent ? (
             <p className={styles.subtitle}>
-              If An Account With That Email Exists You Will Have Recieved An
-              Email To Reset Your Password
+              If an account with that email exists, you’ll receive a reset link
+              shortly.
             </p>
           ) : (
             <p className={styles.subtitle}>
-              Enter your email and we will send you a link to reset your
-              password
+              Enter your email and we’ll send you a link to reset your password.
             </p>
           )}
         </div>
 
         {!sent && (
-          <form onSubmit={handleSubmit}>
-            <Input
-              setValue={setEmail}
-              placeholder="Email"
-              title="Email"
-              value={email}
-              type="email"
-            />
+          <form onSubmit={handleSubmit} className={styles.form}>
+            <div className={styles.fields}>
+              <Input
+                id="forgot-email"
+                label="Email"
+                placeholder="you@example.com"
+                type="email"
+                value={email}
+                setValue={setEmail}
+                autoComplete="email"
+              />
+            </div>
 
-            <button className={styles.inputBtn}>Send Email</button>
+            <button className={styles.primaryBtn} type="submit">
+              Send reset email
+            </button>
           </form>
         )}
 
-        <p className={styles.ctaTxt}>
-          Have An Account?{" "}
-          <span onClick={() => nav("/login")} className={styles.cta}>
-            Log In
+        <p className={styles.switchTxt}>
+          Remember your password?{" "}
+          <span onClick={() => nav("/login")} className={styles.link}>
+            Log in
           </span>
         </p>
       </div>

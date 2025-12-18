@@ -81,38 +81,67 @@ export const VerifyDelete = ({
   deleting,
   type,
 }: VerifyDeleteProps) => {
+  const safeClose = () => {
+    if (deleting) return;
+    closeCb();
+  };
+
   return (
-    <div>
-      <div className={shared.modalBackground} onClick={closeCb}></div>
+    <div className={styles.modalRoot}>
+      <div
+        className={shared.modalBackground}
+        onMouseDown={(e) => {
+          console.log("CLOSE");
+          if (e.target !== e.currentTarget) return;
+          safeClose();
+        }}
+      />
 
-      <div className={`${styles.deleteWrapper} ${loading && styles.loading}`}>
-        <div className={` ${styles.outsideWrapper} ${shared.outsideWrapper}`}>
-          <div className={shared.exitBtn} onClick={closeCb}>
+      <div className={styles.modalWrapper}>
+        <div
+          className={`${styles.deleteWrapper} ${loading ? styles.loading : ""}`}
+        >
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={safeClose}
+            aria-label="Close"
+          >
             <FontAwesomeIcon icon={faXmark} />
-          </div>
+          </button>
 
-          {loading && <Spinner size="m" />}
-          {deleting && <Spinner size="m" txt={`Deleting ${type}...`} />}
-          {!loading && !deleting && (
-            <div>
-              <p className={styles.exitTxt}>Are you sure you want to delete </p>
-              <p className={`${styles.exitTxt} ${styles.exitName}`}>{title}?</p>
-              <div className={styles.exitBtns}>
-                <button
-                  className={`${styles.exitCta} ${styles.delete}`}
-                  onClick={deleteCb}
-                >
-                  Delete
-                </button>
-                <button
-                  className={`${styles.exitCta} ${styles.cancel}`}
-                  onClick={closeCb}
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          )}
+          <div className={styles.modalBody}>
+            {loading && <Spinner size="m" txt="Loading..." />}
+            {deleting && <Spinner size="m" txt={`Deleting ${type}...`} />}
+
+            {!loading && !deleting && (
+              <>
+                <p className={styles.title}>Delete {type}?</p>
+                <p className={styles.subTitle}>This action can’t be undone.</p>
+
+                <div className={styles.nameCard} title={title}>
+                  {title}
+                </div>
+
+                <div className={styles.exitBtns}>
+                  <button
+                    type="button"
+                    className={`${styles.exitCta} ${styles.cancel}`}
+                    onClick={safeClose}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.exitCta} ${styles.delete}`}
+                    onClick={deleteCb}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>

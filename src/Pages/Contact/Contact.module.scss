@@ -1,7 +1,7 @@
 @use "../../styles/mixins.scss" as *;
 
 .container {
-  margin: 3.5rem auto 0;
+  margin: 1.5rem auto 0;
   width: min(900px, var(--app-width));
   padding: 2.25rem 2rem;
   position: relative;

@@ -1,50 +1,119 @@
 @use "../../../../../../../styles/mixins.scss" as *;
 
-.reviewsWrapper {
-  width: 100%;
-  background-color: var(--sec-layer);
-  padding: 1rem;
-  border-radius: var(--mid-radius);
-  max-height: 400px;
-  overflow: auto;
-  @include scrollbar;
-  position: relative;
+.modalRoot {
+  position: fixed;
+  inset: 0;
+  z-index: 5200;
 }
 
-/* Desktop/tablet: header + rows share the exact same grid => perfect alignment */
+/* shared.modalWrapper covers the whole screen — let backdrop clicks through */
+:global(.modalWrapper) {
+  pointer-events: none;
+}
+:global(.outsideWrapper) {
+  pointer-events: auto;
+}
+
+.modalBody {
+  padding: 1.1rem 1.1rem 1.15rem;
+
+  @include respond($bp-md) {
+    padding: 1rem;
+  }
+
+  @include respond($bp-sm) {
+    padding: 0.9rem;
+  }
+}
+
+.subTitle {
+  margin: 0.15rem 0 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  font-size: 0.98rem;
+  font-weight: 650;
+}
+
+.loadingWrap {
+  min-height: 180px;
+  display: grid;
+  place-items: center;
+}
+
+.emptyState {
+  border: 1px solid var(--light-border);
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: var(--mid-radius);
+  padding: 1rem;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 950;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+}
+
+.emptySub {
+  margin: 0.35rem 0 0;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  font-size: 0.98rem;
+}
+
+.reviewsWrapper {
+  width: 100%;
+  border: 1px solid var(--light-border);
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: var(--mid-radius);
+  overflow: auto;
+  max-height: 420px;
+  @include scrollbar;
+}
+
+/* Desktop/tablet grid alignment */
 .reviewRow,
 .reviewHeader {
   display: grid;
   grid-template-columns:
-    40px minmax(220px, 1.5fr) minmax(140px, 1fr) minmax(90px, 1fr)
-    110px;
+    40px minmax(220px, 1.6fr) minmax(140px, 1fr) minmax(90px, 0.9fr)
+    120px;
   column-gap: 1rem;
   align-items: center;
-  padding: 0.5rem 0.75rem;
-  justify-items: center;
+  padding: 0.65rem 0.85rem;
 
   > * {
-    min-width: 0; // critical in grid so text can shrink
+    min-width: 0;
   }
 }
 
 .reviewHeader {
-  border-bottom: 1px solid var(--light-border);
-  margin-bottom: 0.5rem;
   position: sticky;
   top: 0;
   z-index: 2;
+  border-bottom: 1px solid var(--light-border);
   background-color: var(--sec-layer);
+  backdrop-filter: blur(6px);
+  border-top-left-radius: var(--mid-radius);
+  border-top-right-radius: var(--mid-radius);
+  overflow: hidden;
 
   .reviewStat {
     color: var(--text-main);
-    font-size: 1.1rem;
-    font-weight: 600;
+    font-size: 0.95rem;
+    font-weight: 900;
+    letter-spacing: -0.01em;
   }
 }
 
 .reviewRow {
-  border-bottom: 1px solid var(--light-border);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  transition: background 120ms ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
 
   &:last-child {
     border-bottom: none;
@@ -53,11 +122,12 @@
 
 .reviewStat {
   color: var(--text-secondary);
-  font-size: 1rem;
+  font-size: 0.95rem;
+  font-weight: 650;
   text-align: center;
 }
 
-/* Keep date from breaking into vertical mush on desktop */
+/* keep date tidy on desktop */
 .reviewRow > .reviewStat:nth-child(2) {
   white-space: nowrap;
   overflow: hidden;
@@ -66,42 +136,62 @@
 
 .reviewCta {
   width: 100%;
-  background-color: var(--cyan-soft);
+  border-radius: 14px;
+  padding: 0.6rem 0.75rem;
+
+  background: var(--cyan-soft);
+  border: 1px solid rgba(34, 211, 238, 0.25);
   color: var(--text-main);
-  border: none;
+
   cursor: pointer;
-  padding: 0.5rem;
-  border-radius: 5px;
-  transition: all 0.1s linear;
-  justify-self: end;
-  font-size: 1.1rem;
-  white-space: nowrap;
+  font-size: 1rem;
+  font-weight: 950;
+  letter-spacing: -0.01em;
+  box-shadow: $sm-dark-shadow;
+
+  transition: transform 120ms ease, background 120ms ease,
+    border-color 120ms ease;
 
   &:hover {
-    background-color: var(--cyan-accent);
+    transform: translateY(-1px);
+    background: var(--cyan-accent);
+    border-color: rgba(34, 211, 238, 0.35);
+  }
+
+  &:active {
+    transform: translateY(0);
   }
 }
 
-/* ✅ Mobile: convert each row into a 3-col layout:
-   [#] [stacked info] [Review button] */
+/* Mobile: card rows */
 @include respond($bp-sm) {
+  .reviewsWrapper {
+    padding: 0.75rem;
+    max-height: 65svh;
+  }
+
   .reviewHeader {
     display: none;
   }
 
   .reviewRow {
-    /* 2 columns: # + content */
     grid-template-columns: 28px 1fr;
     grid-template-rows: auto auto auto auto;
     column-gap: 0.75rem;
     row-gap: 0.35rem;
+
     justify-items: start;
     align-items: start;
 
-    border: 1px solid var(--light-border);
-    border-radius: var(--mid-radius);
-    padding: 0.75rem;
-    margin-bottom: 0.6rem;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    padding: 0.85rem;
+    margin-bottom: 0.65rem;
+    background: rgba(255, 255, 255, 0.02);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
   }
 
   /* # */
@@ -109,7 +199,7 @@
     grid-column: 1;
     grid-row: 1;
     justify-self: center;
-    font-weight: 700;
+    font-weight: 950;
     color: var(--text-main);
   }
 
@@ -128,12 +218,11 @@
     text-align: left;
   }
 
-  /* Time */
+  /* Time: hide on mobile */
   .reviewRow > .reviewStat:nth-child(4) {
     display: none;
   }
 
-  /* Button below, full width */
   .reviewCta {
     grid-column: 1 / -1;
     grid-row: 4;
@@ -141,6 +230,13 @@
     justify-self: stretch;
     text-align: center;
     margin-top: 0.4rem;
-    padding: 0.55rem 0.75rem;
+    padding: 0.7rem 0.9rem;
+
+    &:hover {
+      transform: none; /* avoid “stuck hover” */
+    }
+    &:active {
+      transform: translateY(1px);
+    }
   }
 }

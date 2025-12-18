@@ -30,46 +30,55 @@
 }
 
 .innerCircle {
-  background-color: var(--sec-layer);
-  height: 100%;
   width: 100%;
-  border-radius: 50%;
+  height: 100%;
+  border-radius: 999px;
+
+  background: var(--sec-layer);
+  border: 1px solid var(--light-border);
+
   display: flex;
-  justify-content: center;
-  align-items: center;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 0.25rem;
-  box-shadow: inset 0 0 15px rgba(black, 0.5);
+
+  /* clean depth (less “gamey” than heavy inset) */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
   .scoreTxt {
+    margin: 0;
     color: var(--text-main);
-    font-size: 3.2rem;
-    font-weight: 700;
-    line-height: 3.2rem;
+    font-weight: 950;
+    letter-spacing: -0.02em;
+
+    font-size: 2.6rem;
+    line-height: 1.05;
 
     @include respond($bp-md) {
-      font-size: 2.7rem;
-      line-height: 2.7rem;
+      font-size: 2.25rem;
     }
 
     @include respond($bp-sm) {
-      font-size: 2.2rem;
-      line-height: 2.2rem;
+      font-size: 2rem;
     }
   }
 
   .scorePercent {
-    color: var(--text-muted);
-    font-size: 1.5rem;
-    font-weight: 600;
-    opacity: 0.9;
+    margin: 0;
+    color: var(--text-secondary);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    opacity: 0.95;
+
+    font-size: 1.05rem;
 
     @include respond($bp-md) {
-      font-size: 1.25rem;
+      font-size: 1rem;
     }
 
     @include respond($bp-sm) {
-      font-size: 1.05rem;
+      font-size: 0.95rem;
     }
   }
 }

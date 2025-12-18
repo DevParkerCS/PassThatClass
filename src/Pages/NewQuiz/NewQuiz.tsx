@@ -1,18 +1,15 @@
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Nav } from "../../components/Nav/Nav";
+import { useNavigate, useParams } from "react-router-dom";
 import styles from "./NewQuiz.module.scss";
 import { Breadcrumb } from "../../components/Breadcrumb/Breadcrumb";
 import { useEffect, useState } from "react";
 import { ErrorModal } from "./ErrorModal/ErrorModal";
-import axios, { AxiosError } from "axios";
 import { Inputs } from "./Inputs/Inputs";
 import { Spinner } from "../../components/Spinner/Spinner";
 import { useAuthContext } from "../../context/AuthContext/AuthContext";
 import { useContentContext } from "../../context/DataContext/ContentContext";
 import { useClassesContext } from "../../context/DataContext/ClassesContext";
 import { Difficulty } from "../../context/DataContext/types";
-
-type SubmitionState = "info" | "generating" | "finished";
+import { AxiosError } from "axios";
 
 export const NewQuiz = () => {
   const { classId } = useParams<{ classId: string }>();
@@ -22,15 +19,9 @@ export const NewQuiz = () => {
   const auth = useAuthContext();
   const nav = useNavigate();
 
-  // Sets Timeout For Error Message That Pops Up
   useEffect(() => {
     if (!error) return;
-
-    // Hides error after 2 seconds
-    const timeoutId = setTimeout(() => {
-      setError("");
-    }, 2000);
-
+    const timeoutId = setTimeout(() => setError(""), 2000);
     return () => clearTimeout(timeoutId);
   }, [error]);
 
@@ -44,7 +35,6 @@ export const NewQuiz = () => {
     return <div>Class Not Found</div>;
   }
 
-  // Runs when quiz form is submitted
   const handleSubmit = async (
     newId: string,
     existingQuiz: boolean,
@@ -56,17 +46,17 @@ export const NewQuiz = () => {
   ) => {
     if (!auth.profile) return;
 
-    // Ensure all fields are filled out
     if (chosenGrade === "Select Grade") {
       setError("Grade Isn't Chosen");
       return;
     } else if (files.length === 0 && input.length === 0) {
       setError("No Files Or Text Was Inputted");
       return;
-    } else if (auth.profile?.generations_remaining_this_period <= 0) {
+    } else if (auth.profile.generations_remaining_this_period <= 0) {
       setError("You Are Out Of Generations");
       return;
     }
+
     try {
       contentCtx.callAddNewQuiz(
         newId,
@@ -82,34 +72,45 @@ export const NewQuiz = () => {
       const className = classesCtx.classesById[classId].name;
       nav(`/class/${encodeURIComponent(className)}/${classId}`);
     } catch (e) {
-      const error = e as AxiosError;
-      console.error(error);
-      setError(error.message);
+      const err = e as AxiosError;
+      console.error(err);
+      setError(err.message);
     }
   };
 
+  const loadingProfile = auth.authMode === "loading" || !auth.profile;
+
   return (
-    <div>
-      <div className={styles.contentWrapper}>
-        <div>
-          <Breadcrumb />
-          <p className={styles.title}>New Quiz</p>
+    <div className={styles.contentWrapper}>
+      <Breadcrumb />
 
-          {auth.authMode === "loading" || !auth.profile ? (
+      <div className={styles.header}>
+        <p className={styles.title}>New Quiz</p>
+        <p className={styles.subTitle}>
+          Paste notes or upload images, choose a difficulty, and we’ll generate
+          a quiz you can start right away.
+        </p>
+      </div>
+
+      <div
+        className={`${styles.card} ${error ? styles.error : ""} ${
+          loadingProfile ? styles.loading : ""
+        }`}
+      >
+        <ErrorModal error={error} isActive={!!error} />
+
+        {loadingProfile || !auth.profile ? (
+          <div className={styles.spinnerWrap}>
             <Spinner size="l" txt="Loading Profile Info" />
-          ) : (
-            <div className={`${styles.infoWrapper} ${error && styles.error}`}>
-              <ErrorModal error={error} isActive={!!error} />
-
-              <Inputs
-                profile={auth.profile}
-                classId={classId}
-                submitCb={handleSubmit}
-                setError={setError}
-              />
-            </div>
-          )}
-        </div>
+          </div>
+        ) : (
+          <Inputs
+            profile={auth.profile}
+            classId={classId}
+            submitCb={handleSubmit}
+            setError={setError}
+          />
+        )}
       </div>
     </div>
   );

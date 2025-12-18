@@ -10,217 +10,230 @@
   }
 }
 
+/* ---------- Question header ---------- */
+
 .questionTxtWrapper {
-  box-shadow: inset 0 5px 12px rgba(0, 0, 0, 0.5);
-  background-color: var(--sec-layer);
-  padding: 1rem;
+  background: var(--sec-layer);
+  border-bottom: 1px solid var(--light-border);
+  padding: 1.1rem 1.1rem;
 
   @include respond($bp-md) {
-    padding: 0.85rem;
+    padding: 0.95rem 0.95rem;
   }
 
   @include respond($bp-sm) {
-    padding: 0.75rem;
-  }
-
-  .questionTxt {
-    font-size: 1.75rem;
-    color: var(--text-main);
-    font-weight: bold;
-    text-align: center;
-    white-space: normal;
-    word-break: break-word;
-    overflow-wrap: anywhere;
-    line-height: 1.25;
-
-    @include respond($bp-md) {
-      font-size: 1.45rem;
-    }
-
-    @include respond($bp-sm) {
-      font-size: 1.2rem;
-      line-height: 1.3;
-    }
+    padding: 0.85rem 0.85rem;
   }
 }
 
+.questionTxt {
+  margin: 0;
+  color: var(--text-main);
+  font-weight: 950;
+  letter-spacing: -0.02em;
+
+  font-size: 1.55rem;
+  line-height: 1.25;
+  text-align: left;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+
+  @include respond($bp-md) {
+    font-size: 1.35rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 1.15rem;
+    line-height: 1.3;
+  }
+}
+
+/* ---------- Options list ---------- */
+
 .optionsWrapper {
-  background-color: var(--first-layer);
-  padding: 1.5rem 0.5rem;
+  background: var(--first-layer);
+  padding: 1rem 1.1rem 1.15rem;
+
   display: flex;
   flex-direction: column;
-  align-items: center;
-  box-shadow: inset 0 5px 12px rgba(0, 0, 0, 0.5);
-  max-height: 45vh;
+  gap: 0.75rem;
+
+  max-height: min(48vh, 520px);
   overflow: auto;
-  gap: 1rem;
   @include scrollbar;
 
   @include respond($bp-md) {
-    padding: 1.1rem 0.5rem;
-    gap: 0.85rem;
+    padding: 0.9rem 0.95rem 1rem;
+    gap: 0.65rem;
   }
 
   @include respond($bp-sm) {
-    padding: 0.9rem 0.5rem;
-    gap: 0.75rem;
-    max-height: 40svh;
-
-    overflow: auto;
+    padding: 0.85rem 0.85rem 0.95rem;
+    max-height: none; /* let mobile page flow */
+    overflow: visible;
+    gap: 0.6rem;
   }
 }
 
+/* ---------- Option row ---------- */
+
 .optionWrapper {
-  background-color: var(--sec-layer);
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--light-border);
+  border-radius: 16px;
+
+  padding: 0.85rem 0.9rem;
   display: flex;
   align-items: flex-start;
-
-  width: 95%;
-  max-width: 95%;
-  padding: 1rem;
-  border-radius: 25px;
+  gap: 0.85rem;
 
   cursor: pointer;
-  border: 1px solid var(--light-border);
-  transition: transform 0.1s linear, border-color 0.1s linear,
-    background-color 0.1s linear;
-  box-shadow: $dark-shadow;
+  transition: transform 120ms ease, background 120ms ease,
+    border-color 120ms ease;
+  box-shadow: $sm-dark-shadow;
 
   @include respond($bp-md) {
-    padding: 0.85rem;
-    border-radius: 20px;
+    padding: 0.78rem 0.85rem;
+    border-radius: 15px;
+    gap: 0.75rem;
   }
 
   @include respond($bp-sm) {
-    width: 100%;
-    max-width: 100%;
-    padding: 0.75rem;
-    border-radius: 18px;
+    padding: 0.75rem 0.8rem;
+    border-radius: 14px;
+    gap: 0.7rem;
   }
 
-  /* ✅ avoid layout shift + overflow on small screens */
-  &.chosen,
-  &.correctAns,
-  &:not(.isReviewing):hover {
-    transform: scale(1.015);
+  &:not(.isReviewing, .chosen):hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var(--highlight-border);
+    transform: translateY(-1px);
 
     @include respond($bp-sm) {
       transform: none;
     }
   }
 
-  &.chosen {
-    border: 1px solid var(--cyan-accent);
-
-    .optionAnswer {
-      color: var(--text-main);
-    }
-
-    .optionID {
-      color: var(--text-main);
-      background-color: var(--cyan-accent);
-    }
-  }
-
-  &.correctAns {
-    border: 1px solid var(--green-accent);
-
-    .optionTxt {
-      color: var(--text-main);
-    }
-
-    .optionID {
-      color: var(--text-main);
-      background-color: var(--cyan-accent);
-    }
-  }
-
-  &.incorrectAns {
-    border: 1px solid red;
-
-    .optionID {
-      color: var(--text-main);
-      background-color: var(--cyan-accent);
-    }
-
-    .optionTxt {
-      color: var(--text-secondary);
-    }
+  &:not(.isReviewing):active {
+    transform: translateY(0);
   }
 
   &.isReviewing {
     cursor: default;
   }
 
-  &:not(.isReviewing):hover {
-    box-shadow: $dark-shadow;
+  /* chosen (answering mode) */
+  &.chosen {
+    border-color: rgba(34, 211, 238, 0.35);
+    background: rgba(34, 211, 238, 0.08);
 
     .optionAnswer {
       color: var(--text-main);
+      font-weight: 700;
     }
 
     .optionID {
+      background: var(--cyan-accent);
+      color: #0b0f14;
+      border-color: transparent;
+    }
+  }
+
+  /* correct (reviewing mode) */
+  &.correctAns {
+    border-color: rgba(34, 197, 94, 0.45);
+    background: rgba(34, 197, 94, 0.1);
+
+    .optionAnswer {
       color: var(--text-main);
-      background-color: var(--cyan-accent);
+      font-weight: 800;
+    }
+
+    .optionID {
+      background: var(--green-accent);
+      color: #0b0f14;
+      border-color: transparent;
     }
   }
 
-  .optionTxt {
-    font-size: 1.5rem;
-    font-weight: bold;
-    transition: color 0.1s linear;
-    line-height: 1.25;
+  /* incorrect chosen (reviewing mode) */
+  &.incorrectAns {
+    border-color: rgba(239, 68, 68, 0.45);
+    background: rgba(239, 68, 68, 0.08);
 
-    @include respond($bp-md) {
-      font-size: 1.25rem;
+    .optionAnswer {
+      color: var(--text-main);
+      font-weight: 750;
     }
 
-    @include respond($bp-sm) {
-      font-size: 1.1rem;
-    }
-  }
-
-  .optionAnswer {
-    color: var(--text-secondary);
-    flex: 1;
-    min-width: 0; /* ✅ critical for flex text wrapping */
-    white-space: normal;
-    word-break: break-word;
-    overflow-wrap: anywhere;
-    line-height: 1.35;
-
-    @include respond($bp-sm) {
-      line-height: 1.4;
+    .optionID {
+      background: rgba(239, 68, 68, 0.95);
+      color: #0b0f14;
+      border-color: transparent;
     }
   }
+}
 
-  .optionID {
-    font-size: 1.25rem;
-    margin-right: 1rem;
-    background-color: var(--cyan-soft);
-    width: 30px;
-    height: 30px;
-    border-radius: 999px;
-    flex-shrink: 0;
-    transition: all 0.1s linear;
+/* ---------- Option content ---------- */
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-secondary);
+.optionTxt {
+  margin: 0;
+  line-height: 1.35;
+}
 
-    @include respond($bp-md) {
-      width: 28px;
-      height: 28px;
-      font-size: 1.1rem;
-      margin-right: 0.85rem;
-    }
+.optionID {
+  flex: 0 0 auto;
 
-    @include respond($bp-sm) {
-      width: 26px;
-      height: 26px;
-      font-size: 1rem;
-      margin-right: 0.75rem;
-    }
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+
+  display: grid;
+  place-items: center;
+
+  font-size: 0.95rem;
+  font-weight: 950;
+  letter-spacing: -0.01em;
+
+  background: rgba(34, 211, 238, 0.12);
+  border: 1px solid rgba(34, 211, 238, 0.22);
+  color: var(--text-secondary);
+
+  @include respond($bp-md) {
+    width: 28px;
+    height: 28px;
+    font-size: 0.9rem;
+  }
+
+  @include respond($bp-sm) {
+    width: 26px;
+    height: 26px;
+    font-size: 0.88rem;
+  }
+}
+
+.optionAnswer {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+
+  @include respond($bp-md) {
+    font-size: 1rem;
+  }
+
+  @include respond($bp-sm) {
+    font-size: 0.97rem;
+    line-height: 1.4;
   }
 }

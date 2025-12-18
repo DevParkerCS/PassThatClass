@@ -3,6 +3,7 @@ import {
   Dispatch,
   FormEvent,
   SetStateAction,
+  useEffect,
   useState,
 } from "react";
 import styles from "./ClassAddModal.module.scss";
@@ -18,6 +19,18 @@ export const ClassAddModal = ({ setModalOpen, cb }: ClassAddModalProps) => {
   const [inputError, setInputError] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const safeClose = () => {
+    if (!loading) setModalOpen(false);
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") safeClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [loading]);
+
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setInputError(false);
     setInput(e.target.value);
@@ -25,61 +38,103 @@ export const ClassAddModal = ({ setModalOpen, cb }: ClassAddModalProps) => {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setLoading(true);
+    if (loading) return;
 
-    const form = e.target as HTMLFormElement;
-    const input = form[0] as HTMLInputElement;
-
-    if (input.value.trim() === "") {
+    const trimmed = input.trim();
+    if (!trimmed) {
       setInputError(true);
       return;
     }
 
-    await cb(input.value);
-    setLoading(false);
+    setLoading(true);
+    try {
+      await cb(trimmed);
+      setModalOpen(false);
+    } catch (err) {
+      console.log(err);
+      setLoading(false);
+    }
   };
 
   return (
     <div className={styles.container}>
       <div
         className={styles.modalBackground}
-        onClick={() => setModalOpen(false)}
-      ></div>
+        onMouseDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          safeClose();
+        }}
+      />
 
-      <div className={styles.modalWrapper}>
+      <div
+        className={styles.modalWrapper}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-class-title"
+      >
         {loading ? (
           <div className={styles.loadingWrapper}>
             <Spinner size="m" txt="Adding Class..." />
           </div>
         ) : (
           <div>
-            <p className={styles.modalTitle}>Add New Class</p>
+            <div className={styles.modalHeader}>
+              <p id="add-class-title" className={styles.modalTitle}>
+                Add New Class
+              </p>
+
+              <button
+                type="button"
+                className={styles.closeBtn}
+                onClick={safeClose}
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
 
             <form onSubmit={handleSubmit}>
               <div className={styles.modalInputWrapper}>
-                <label className={styles.inputLabel}>Class Name</label>
+                <label className={styles.inputLabel} htmlFor="class-name-add">
+                  Class Name
+                </label>
                 <input
-                  className={`${styles.input} ${inputError && styles.error}`}
+                  id="class-name-add"
+                  className={`${styles.input} ${
+                    inputError ? styles.error : ""
+                  }`}
                   type="text"
                   placeholder="e.g., Biology 201"
+                  value={input}
                   onChange={handleChange}
+                  autoFocus
                 />
+
+                {inputError && (
+                  <div className={styles.inlineError}>
+                    Class name can’t be empty.
+                  </div>
+                )}
               </div>
 
-              <div className={styles.modalBtns}>
-                <button
-                  type="button"
-                  className={`${styles.modalBtn} ${styles.cancelBtn}`}
-                  onClick={() => setModalOpen(false)}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className={`${styles.modalBtn} ${styles.addBtn}`}
-                >
-                  Add Class
-                </button>
+              <div className={styles.btnsWrapper}>
+                <div className={styles.rightBtns}>
+                  <button
+                    type="button"
+                    className={`${styles.modalBtn} ${styles.cancelBtn}`}
+                    onClick={safeClose}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className={`${styles.modalBtn} ${styles.addBtn} ${
+                      !input && styles.disabled
+                    }`}
+                  >
+                    Add Class
+                  </button>
+                </div>
               </div>
             </form>
           </div>

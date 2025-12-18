@@ -1,0 +1,222 @@
+@use "../../../../styles/mixins.scss" as *;
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.58);
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  z-index: 9999;
+}
+
+.card {
+  width: min(560px, 100%);
+  background: var(--first-layer);
+  border: 1px solid var(--light-border);
+  border-radius: var(--mid-radius);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.42);
+  padding: 1.15rem 1.15rem 1.05rem;
+
+  @include respond($bp-md) {
+    padding: 1rem;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.title {
+  margin: 0;
+  color: var(--text-main);
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
+.closeBtn {
+  border: 1px solid var(--light-border);
+  background: var(--sec-layer);
+  color: var(--text-main);
+  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 120ms ease, border-color 120ms ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cyan-soft);
+    outline-offset: 2px;
+  }
+}
+
+.subtitle {
+  margin: 0.35rem 0 1rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  opacity: 0.95;
+}
+
+.errorBanner {
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--text-main);
+  border-radius: 14px;
+  padding: 0.85rem 0.9rem;
+  margin: 0 0 1rem;
+}
+
+.dangerBox {
+  border: 1px solid rgba(239, 68, 68, 0.28);
+  background: rgba(239, 68, 68, 0.08);
+  border-radius: 16px;
+  padding: 0.95rem 0.95rem 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.dangerTitle {
+  color: var(--text-main);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+
+  span {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+      "Liberation Mono", "Courier New", monospace;
+    padding: 0.12rem 0.35rem;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+}
+
+.dangerHint {
+  margin: 0.35rem 0 0.75rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.label {
+  display: inline-block;
+  margin-bottom: 0.45rem;
+  color: var(--text-main);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.input {
+  width: 100%;
+  border: 1px solid var(--light-border);
+  background: var(--sec-layer);
+  color: var(--text-main);
+  border-radius: 14px;
+  padding: 0.85rem 0.9rem;
+  font-size: 1rem;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+
+  &:focus {
+    outline: none;
+    border-color: rgba(34, 211, 238, 0.35); // cyan-ish
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+  }
+
+  &::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.75;
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+
+  @include respond($bp-sm) {
+    flex-direction: column-reverse;
+  }
+}
+
+.secondaryBtn {
+  border: 1px solid var(--light-border);
+  background: var(--sec-layer);
+  color: var(--text-main);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  @include respond($bp-sm) {
+    width: 100%;
+  }
+}
+
+.dangerBtn {
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  background: rgba(239, 68, 68, 0.95);
+  color: #0b0f14;
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 120ms ease, filter 120ms ease, opacity 120ms ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.02);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    filter: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cyan-soft);
+    outline-offset: 2px;
+  }
+
+  @include respond($bp-sm) {
+    width: 100%;
+  }
+}

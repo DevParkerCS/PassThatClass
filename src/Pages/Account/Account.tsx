@@ -1,18 +1,22 @@
-import { useEffect, useState } from "react";
-import { Nav } from "../../components/Nav/Nav";
-import { useAuthContext } from "../../context/AuthContext/AuthContext";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 import styles from "./Account.module.scss";
 import { Spinner } from "../../components/Spinner/Spinner";
-import { useNavigate } from "react-router-dom";
+import { useAuthContext } from "../../context/AuthContext/AuthContext";
 import { ResetModal } from "../ClassFolder/components/Content/components/ContentModals/ResetModal/ResetModal";
+import { DeleteAccountModal } from "./components/DeleteAccount/DeleteAccount";
 
 export const Account = () => {
   const authCtx = useAuthContext();
   const nav = useNavigate();
+
   const [loading, setLoading] = useState(true);
-  const [loadingTxt, setLoadingTxt] = useState("Loading Account...");
+  const [loadingTxt, setLoadingTxt] = useState("Loading account...");
   const [loadingStripe, setLoadingStripe] = useState(false);
+
   const [resetOpen, setResetOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   useEffect(() => {
     if (authCtx.authMode === "authed") {
@@ -22,100 +26,137 @@ export const Account = () => {
     }
   }, [authCtx.authMode, nav]);
 
+  const planId = authCtx.profile?.plan?.id;
+  const planName = authCtx.profile?.plan?.name ?? "—";
+
+  const remaining = authCtx.profile?.generations_remaining_this_period ?? 0;
+  const limit = authCtx.profile?.plan?.monthly_generation_limit ?? 0;
+
+  const usageLabel = useMemo(() => {
+    if (!authCtx.profile) return "—";
+    return `Remaining ${remaining} / ${limit} generations`;
+  }, [authCtx.profile, remaining, limit]);
+
   const handleLogout = async () => {
     try {
-      setLoadingTxt("Logging Out...");
+      setLoadingTxt("Logging out...");
       setLoading(true);
       await authCtx.handleLogout();
-      setLoading(false);
     } catch (e) {
+      console.error("Error logging out");
       setLoading(false);
-      console.error("Error loggin out");
     }
   };
 
   const handleManage = async () => {
+    if (!authCtx.profile) return;
+
     setLoadingStripe(true);
-    if (authCtx.profile?.plan_id === "pro") {
-      try {
+    try {
+      if (planId === "pro") {
         await authCtx.createStripePortal();
-      } catch (e) {}
-    } else if (authCtx.profile?.plan_id === "free") {
-      try {
+      } else {
         await authCtx.createStripeCheckout();
-      } catch (e) {
-        setLoadingStripe(false);
       }
+    } catch (e) {
+      setLoadingStripe(false);
     }
   };
 
   return (
-    <div>
+    <div className={styles.page}>
       {loading || !authCtx.profile ? (
         <Spinner size="l" txt={loadingTxt} />
       ) : (
         <div className={styles.container}>
           {resetOpen && <ResetModal setResetOpen={setResetOpen} />}
-          <h1 className={styles.title}>Account</h1>
+
+          {deleteOpen && (
+            <DeleteAccountModal
+              isOpen={true}
+              onClose={() => setDeleteOpen(false)}
+            />
+          )}
+
+          <header className={styles.header}>
+            <h1 className={styles.title}>Account</h1>
+            <p className={styles.subtitle}>
+              Manage billing, security, and usage.
+            </p>
+          </header>
+
           <div className={styles.contentWrapper}>
-            <div className={styles.items}>
-              <div className={styles.itemWrapper}>
-                <p className={styles.itemTitle}>Subscription:</p>
-                <p className={styles.itemValue}>{authCtx.profile.plan.name}</p>
-                <button
-                  className={`${styles.itemCta} ${
-                    loadingStripe && styles.stripeLoading
-                  }`}
-                  onClick={handleManage}
-                >
-                  {authCtx.profile.plan.id === "free"
-                    ? "Upgrade Plan"
-                    : "Manage Subscription"}
+            <section className={styles.card}>
+              <p className={styles.cardTitle}>Plan & usage</p>
+
+              <div className={styles.items}>
+                <div className={styles.itemRow}>
+                  <p className={styles.itemTitle}>Subscription</p>
+                  <p className={styles.itemValue}>{planName}</p>
+
+                  <button
+                    className={`${styles.itemCta} ${
+                      loadingStripe ? styles.stripeLoading : ""
+                    }`}
+                    onClick={handleManage}
+                    disabled={loadingStripe}
+                    aria-busy={loadingStripe}
+                  >
+                    {planId === "free" ? "Upgrade plan" : "Manage billing"}
+                  </button>
+                </div>
+
+                <div className={`${styles.itemRow} ${styles.itemRowNoCta}`}>
+                  <p className={styles.itemTitle}>Usage</p>
+                  <p className={styles.itemValue}>{usageLabel}</p>
+                </div>
+              </div>
+            </section>
+
+            <section className={styles.card}>
+              <p className={styles.cardTitle}>Security</p>
+
+              <div className={styles.items}>
+                <div className={`${styles.itemRow} ${styles.itemRowNoCta}`}>
+                  <p className={styles.itemTitle}>Email</p>
+                  <p className={styles.itemValue}>
+                    {authCtx.session?.user.email ?? "—"}
+                  </p>
+                </div>
+
+                <div className={styles.itemRow}>
+                  <p className={styles.itemTitle}>Password</p>
+                  <p className={styles.itemValue}>••••••••••</p>
+
+                  <button
+                    className={styles.itemCtaSecondary}
+                    onClick={() => setResetOpen(true)}
+                  >
+                    Update password
+                  </button>
+                </div>
+              </div>
+
+              <div className={styles.sectionCtas}>
+                <button className={styles.logoutBtn} onClick={handleLogout}>
+                  Log out
                 </button>
               </div>
-              <div className={styles.itemWrapper}>
-                <p className={styles.itemTitle}>Email:</p>
-                <p className={styles.itemValue}>
-                  {authCtx.session?.user.email}
-                </p>
-              </div>
-              <div className={styles.itemWrapper}>
-                <p className={styles.itemTitle}>Password:</p>
-                <p className={styles.itemValue}>* * * * * * * * * *</p>
-                <button
-                  className={styles.itemCta}
-                  onClick={() => setResetOpen(true)}
-                >
-                  Update Password
-                </button>
-              </div>
-              <div className={styles.itemWrapper}>
-                <p className={styles.itemTitle}>Usage:</p>
-                <p className={styles.itemValue}>
-                  Remaining {authCtx.profile.generations_remaining_this_period}{" "}
-                  / {authCtx.profile.plan.monthly_generation_limit} Generations
-                </p>
-              </div>
-            </div>
+            </section>
 
-            <div className={styles.acctCtas}>
-              <button
-                className={`${styles.acctCta} ${styles.logOut}`}
-                onClick={handleLogout}
-              >
-                Log Out
-              </button>
-            </div>
-
-            <div className={styles.acctCtas}>
-              <p className={styles.dangerTitle}>Danger Zone</p>
+            <section className={`${styles.card} ${styles.dangerCard}`}>
+              <p className={styles.cardTitle}>Danger zone</p>
               <p className={styles.dangerSub}>
-                Deleting your account is irreversible.
+                Deleting your account is permanent and cannot be undone.
               </p>
-              <button className={`${styles.acctCta} ${styles.delete}`}>
-                Delete Account
+
+              <button
+                className={styles.deleteBtn}
+                onClick={() => setDeleteOpen(true)}
+              >
+                Delete account
               </button>
-            </div>
+            </section>
           </div>
         </div>
       )}

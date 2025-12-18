@@ -95,6 +95,23 @@
     transition: all 0.1s linear;
     color: var(--text-main);
     white-space: nowrap;
+    min-height: 40px;
+
+    &.stripeCta {
+      position: relative;
+    }
+
+    &.stripeLoading {
+      opacity: 0.8;
+      pointer-events: none;
+      cursor: default;
+
+      &:focus {
+        opacity: 0.8;
+        pointer-events: none;
+        cursor: default;
+      }
+    }
 
     &:hover {
       background-color: var(--cyan-accent);

@@ -4,12 +4,15 @@ import { useAuthContext } from "../../context/AuthContext/AuthContext";
 import styles from "./Account.module.scss";
 import { Spinner } from "../../components/Spinner/Spinner";
 import { useNavigate } from "react-router-dom";
+import { ResetModal } from "../ClassFolder/components/Content/components/ContentModals/ResetModal/ResetModal";
 
 export const Account = () => {
   const authCtx = useAuthContext();
   const nav = useNavigate();
   const [loading, setLoading] = useState(true);
   const [loadingTxt, setLoadingTxt] = useState("Loading Account...");
+  const [loadingStripe, setLoadingStripe] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
 
   useEffect(() => {
     if (authCtx.authMode === "authed") {
@@ -32,7 +35,7 @@ export const Account = () => {
   };
 
   const handleManage = async () => {
-    console.log(authCtx.profile?.plan_id);
+    setLoadingStripe(true);
     if (authCtx.profile?.plan_id === "pro") {
       try {
         await authCtx.createStripePortal();
@@ -40,7 +43,9 @@ export const Account = () => {
     } else if (authCtx.profile?.plan_id === "free") {
       try {
         await authCtx.createStripeCheckout();
-      } catch (e) {}
+      } catch (e) {
+        setLoadingStripe(false);
+      }
     }
   };
 
@@ -50,13 +55,19 @@ export const Account = () => {
         <Spinner size="l" txt={loadingTxt} />
       ) : (
         <div className={styles.container}>
+          {resetOpen && <ResetModal setResetOpen={setResetOpen} />}
           <h1 className={styles.title}>Account</h1>
           <div className={styles.contentWrapper}>
             <div className={styles.items}>
               <div className={styles.itemWrapper}>
                 <p className={styles.itemTitle}>Subscription:</p>
                 <p className={styles.itemValue}>{authCtx.profile.plan.name}</p>
-                <button className={styles.itemCta} onClick={handleManage}>
+                <button
+                  className={`${styles.itemCta} ${
+                    loadingStripe && styles.stripeLoading
+                  }`}
+                  onClick={handleManage}
+                >
                   {authCtx.profile.plan.id === "free"
                     ? "Upgrade Plan"
                     : "Manage Subscription"}
@@ -71,7 +82,12 @@ export const Account = () => {
               <div className={styles.itemWrapper}>
                 <p className={styles.itemTitle}>Password:</p>
                 <p className={styles.itemValue}>* * * * * * * * * *</p>
-                <button className={styles.itemCta}>Update Password</button>
+                <button
+                  className={styles.itemCta}
+                  onClick={() => setResetOpen(true)}
+                >
+                  Update Password
+                </button>
               </div>
               <div className={styles.itemWrapper}>
                 <p className={styles.itemTitle}>Usage:</p>

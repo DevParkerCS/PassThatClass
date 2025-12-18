@@ -184,7 +184,6 @@ export const handleLogoutUtil = async ({
   if (error) setAuthError(error);
 
   resetAuthState();
-  // resetAuthState already sets loading false
 };
 
 type SendRestParams = {
@@ -201,6 +200,8 @@ export const sendResetUtil = async ({
   });
 
   if (error) setAuthError(error);
+
+  return error;
 };
 
 type ResetPasswordParams = {

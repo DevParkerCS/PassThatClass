@@ -158,8 +158,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const resendVerification = async (email: string) =>
     await resendVerificationUtil({ email, setAuthError });
 
-  const sendReset = async (email: string) =>
-    await sendResetUtil({ email, setAuthError });
+  const sendReset = async (email: string) => {
+    const err = await sendResetUtil({ email, setAuthError });
+    return err;
+  };
 
   const resetPassword = async (newPassword: string) => {
     await resetPasswordUtil({

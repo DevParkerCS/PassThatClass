@@ -15,6 +15,7 @@ export const Nav = () => {
   const links = useMemo(() => {
     const items: Array<{ label: string; to: string; show?: boolean }> = [
       { label: "Home", to: "/" },
+      { label: "Contact", to: "/contact" },
       isAuthed
         ? { label: "Dashboard", to: "/dashboard" }
         : { label: "Login / Signup", to: "/login" },

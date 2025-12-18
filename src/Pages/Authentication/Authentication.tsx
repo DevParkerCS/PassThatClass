@@ -39,7 +39,7 @@ export const Authentication = () => {
   }, [loggingIn]);
 
   useEffect(() => {
-    if (auth.authMode === "authed" && auth.profile) {
+    if (auth.authMode !== "loading" && auth.authMode === "authed") {
       upgrade ? nav("/account") : nav("/dashboard");
     }
   }, [auth.authMode, auth.profile, nav]);

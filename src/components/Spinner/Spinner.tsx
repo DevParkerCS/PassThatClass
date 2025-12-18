@@ -5,15 +5,16 @@ import { faSpinner } from "@fortawesome/free-solid-svg-icons";
 type SpinnerProps = {
   txt?: string;
   size: Size;
+  dark?: boolean;
 };
 
 type Size = "l" | "m" | "s";
 
-export const Spinner = ({ txt, size }: SpinnerProps) => {
+export const Spinner = ({ txt, size, dark = false }: SpinnerProps) => {
   return (
     <div className={styles.wrapper}>
       <FontAwesomeIcon
-        className={`${styles.spinner} ${styles[size]}`}
+        className={`${styles.spinner} ${dark && styles.dark} ${styles[size]}`}
         icon={faSpinner}
       />
       <p className={styles.spinnerTxt}>{txt}</p>

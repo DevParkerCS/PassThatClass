@@ -47,7 +47,7 @@
   }
 
   &.proSection {
-    // ✅ keep Pro taller on desktop/tablet, but don't force height on mobile
+    // keep Pro taller on desktop/tablet, but don't force height on mobile
     min-height: calc(450px + 3rem);
 
     @include respond($bp-md) {

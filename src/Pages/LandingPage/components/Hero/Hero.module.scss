@@ -8,7 +8,6 @@
   align-items: center;
 
   min-height: 90svh;
-  min-height: 90dvh;
   padding: 4rem 1rem 2.5rem;
   position: relative;
 
@@ -17,8 +16,7 @@
   }
 
   @include respond($bp-sm) {
-    min-height: 50svh;
-    min-height: 50dvh;
+    min-height: 70svh;
     padding: 3rem 1rem 1.5rem;
   }
 
@@ -33,21 +31,17 @@
     margin: 0 auto;
 
     padding-top: 6svh;
-    padding-top: 6dvh;
 
     @include respond($bp-lg) {
       padding-top: 5svh;
-      padding-top: 5dvh;
     }
 
     @include respond($bp-md) {
       padding-top: 4svh;
-      padding-top: 4dvh;
     }
 
     @include respond($bp-sm) {
       padding-top: 2svh;
-      padding-top: 2dvh;
     }
   }
 

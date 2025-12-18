@@ -13,6 +13,8 @@ import { PrivacyPolicy } from "../Pages/PrivacyPolicy/PrivacyPolicy";
 import { TermsOfService } from "../Pages/Tos/Tos";
 import { ForgotPassword } from "../Pages/Authentication/ForgotPassword/ForgotPassword";
 import { ResetPassword } from "../Pages/Authentication/ResetPassword/ResetPassword";
+import { Upgraded } from "../Pages/Upgraded/Upgraded";
+import { Contact } from "../Pages/Contact/Contact";
 
 export type WithRequired<T, K extends keyof T> = Omit<T, K> &
   Required<Pick<T, K>>;
@@ -105,6 +107,14 @@ const routeTree: RouteConfig[] = [
   {
     path: "/reset-password",
     element: ResetPassword,
+  },
+  {
+    path: "/billing/success",
+    element: Upgraded,
+  },
+  {
+    path: "/contact",
+    element: Contact,
   },
 ];
 

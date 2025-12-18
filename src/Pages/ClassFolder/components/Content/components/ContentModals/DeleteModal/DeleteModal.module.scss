@@ -17,7 +17,6 @@
 
   /* helps on short screens */
   max-height: min(420px, 80svh);
-  max-height: min(420px, 80dvh);
 
   &.loading {
     height: 180px;
@@ -31,7 +30,6 @@
     width: 94vw;
     border-radius: 16px;
     max-height: 85svh;
-    max-height: 85dvh;
   }
 }
 

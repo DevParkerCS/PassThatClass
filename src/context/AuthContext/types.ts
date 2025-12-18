@@ -18,7 +18,7 @@ export type AuthState = {
   bannerOpen: boolean;
   needsVerify: boolean;
   profile: ProfileResponse | null;
-  sendReset: (email: string) => Promise<void>;
+  sendReset: (email: string) => Promise<AuthError | null>;
   authError: AuthError | null;
   setAuthError: Dispatch<SetStateAction<AuthError | null>>;
   createStripeCheckout: () => Promise<void>;

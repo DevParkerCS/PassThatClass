@@ -26,6 +26,10 @@
   &.s {
     font-size: 2rem;
   }
+
+  &.dark {
+    color: var(--dark-bg);
+  }
 }
 
 .spinnerTxt {

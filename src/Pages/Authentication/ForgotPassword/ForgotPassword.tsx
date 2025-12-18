@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import styles from "../Authentication.module.scss";
@@ -9,19 +9,56 @@ import { useErrorContext } from "../../../context/ErrorContext/ErrorContext";
 export const ForgotPassword = () => {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const cooldownRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const auth = useAuthContext();
   const errorCtx = useErrorContext();
   const nav = useNavigate();
 
+  const startCooldown = () => {
+    // restart if one is already running
+    if (cooldownRef.current) {
+      clearInterval(cooldownRef.current);
+      cooldownRef.current = null;
+    }
+
+    setCooldown(60);
+    cooldownRef.current = setInterval(() => {
+      setCooldown((prev) => {
+        if (prev <= 1) {
+          if (cooldownRef.current) {
+            clearInterval(cooldownRef.current);
+            cooldownRef.current = null;
+          }
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (cooldownRef.current) clearInterval(cooldownRef.current);
+    };
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setLoading(true);
+    if (cooldown > 0) return;
+
+    startCooldown();
     try {
       await auth.sendReset(email);
       setSent(true);
     } catch (e) {
-      errorCtx.setError("Error sending reset email.  Please try again.");
+      errorCtx.setError("Error sending reset email. Please try again.");
       setSent(false);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -57,8 +94,13 @@ export const ForgotPassword = () => {
               />
             </div>
 
-            <button className={styles.primaryBtn} type="submit">
-              Send reset email
+            <button
+              className={`${styles.primaryBtn} ${loading && styles.loadingBtn}`}
+              type="submit"
+              disabled={cooldown > 0}
+              aria-disabled={cooldown > 0}
+            >
+              Send reset email{cooldown > 0 ? ` (${cooldown})` : ""}
             </button>
           </form>
         )}

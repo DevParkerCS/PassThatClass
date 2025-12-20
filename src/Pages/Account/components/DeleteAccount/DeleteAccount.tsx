@@ -46,7 +46,6 @@ export const DeleteAccountModal = ({ isOpen, onClose }: Props) => {
 
     try {
       await authCtx.deleteAccount();
-      // If deleteAccount doesn't navigate away, close the modal:
       onClose();
     } catch (e: any) {
       setErrMsg(e?.message ?? "Something went wrong deleting your account.");

@@ -32,6 +32,7 @@ export const Dashboard = () => {
   const nav = useNavigate();
   const auth = useAuthContext();
   const errorCtx = useErrorContext();
+  console.log(classes);
 
   useEffect(() => {
     document.title = "Dashboard - PassThatClass";

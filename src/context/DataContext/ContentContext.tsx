@@ -412,6 +412,27 @@ export const ContentProvider = ({ children }: DataProviderProps) => {
     }
   };
 
+  const togglePrivate = async (id: string) => {
+    try {
+      setQuizMetaById((prev) => ({
+        ...prev,
+        [id]: { ...prev[id], is_public: !prev[id].is_public },
+      }));
+      const data = await axios.patch(
+        `${process.env.REACT_APP_BACKEND_API}/quiz/toggle_private`,
+        { id },
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${auth.session?.access_token}`,
+          },
+        }
+      );
+    } catch (e) {
+      throw e;
+    }
+  };
+
   const value = useShallowMemo<ContentState>({
     contentById,
     contentLoadStatus,
@@ -428,6 +449,7 @@ export const ContentProvider = ({ children }: DataProviderProps) => {
     startPolling,
     lastUploaded,
     resetContentState,
+    togglePrivate,
   });
 
   return (

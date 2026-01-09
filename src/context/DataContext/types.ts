@@ -47,6 +47,7 @@ export type ContentState = {
   lastUploaded: LastUploaded;
   contentLoadStatus: Record<string, boolean>;
   resetContentState: () => void;
+  togglePrivate: (id: string) => Promise<void>;
 };
 
 export type DataProviderProps = {
@@ -91,6 +92,7 @@ export type QuizMeta = {
   num_questions: number;
   title: string;
   difficulty: Difficulty;
+  is_public: boolean;
 };
 
 export type QuizQuestionType = {

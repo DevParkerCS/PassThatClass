@@ -8,6 +8,8 @@ import {
 } from "../../../../../../context/DataContext/types";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
+  faLock,
+  faLockOpen,
   faPenToSquare,
   faTrash,
   faXmark,
@@ -89,6 +91,13 @@ export const ContentModal = ({
                 </div>
 
                 <div className={styles.editCtas}>
+                  <div>
+                    <FontAwesomeIcon
+                      className={styles.editCta}
+                      onClick={() => contentCtx.togglePrivate(selectedInfo.id)}
+                      icon={meta.is_public ? faLockOpen : faLock}
+                    />
+                  </div>
                   <div>
                     <FontAwesomeIcon
                       className={styles.editCta}
